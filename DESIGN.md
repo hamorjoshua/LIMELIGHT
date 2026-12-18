@@ -2,20 +2,21 @@
 
 *Build a theater company. Survive your own success.*
 
-**Living design · v0.1 · 18 December 2026**  
+**Design revision 0.2 · 18 December 2026**
+
 Solo · Portrait iPhone · 12 weekly turns · Target 15–25 minutes
 
-> Would you give your best unknown the lead if it meant seeing fewer actors at every future audition?
+You close a play and its cast returns to the discard. If both stars appear before the director, the audition ends without him. Would you pay £5 for a touring manager to guarantee the next opening?
 
-A hit keeps three people off the audition list. When you close it, the lead may come back famous. The same decision changes this week's receipts, the next audition and the cast you can assemble for the festival.
+**Start here.** Play the [original season](#a-season-you-can-replay) to learn the company. Try [the Crown replacement](#the-crown-replacement) to see how a production can change during the festival. Both use the same rules. [One star in rehearsal](#one-star-in-rehearsal) is a separate experiment.
 
-[Company](#the-company) · [Weekly turn](#one-week) · [Full season](#a-season-you-can-replay) · [Development](#next-revision)
+[Setup](#the-company) · [Weekly turn](#one-week) · [Shuffle trials](#shuffle-trials)
 
 ## The season
 
 Run the Lantern, Lyric and Crown for twelve weeks. **Win by selling out all three houses in each of weeks 10, 11 and 12**, supplying a different guest every festival week and finishing solvent. Earlier sellouts fund the season. They give no credit toward the festival.
 
-You can open only one show a week. If you want to premiere three fresh productions for the festival, the first must open by week 8. It will be paying for its fifth week on stage by the finale.
+You can open one show per week at most. To have three houses running by week 10, you need at least one by the end of week 8 and two by the end of week 9. **The festival checks the houses after casting.** You can replace a show in week 11 or 12 if the house sells out again that week. The new production starts at age one.
 
 Week | Public commitment
 --- | ---
@@ -60,7 +61,7 @@ All three actors enter as unknowns. A full festival requires six actors on stage
 
 ### The six scripts
 
-Each script is unique. It begins available, moves to its house on opening and retires when closed. Each line needs a different lead, supporting actor and crew card.
+Each script is unique. It begins available, moves to its house on opening and retires when closed. Each production needs three distinct cards. Cast one lead, one supporting actor and one qualified crew member. People may return for later shows once released and drawn again.
 
 House | Script | Lead | Support | Crew | Sellout
 --- | --- | --- | --- | --- | ---:
@@ -73,11 +74,20 @@ Crown | The Velvet Mask | Drama | Comedy | Director | 8
 
 ## One week
 
-**Close runs → audition → cast → book the guest → perform → settle → hire and hold.**
+A **house** is a theater. A **script** is a one-use opportunity. A **run** lasts from opening until closure. A **sellout** is a run whose opening appeal meets its script's threshold. **Rehearsal** keeps a card available outside the draw.
+
+Phase | Decision and transition
+--- | ---
+Close | Choose closures. Calling the audition locks those closures.
+Audition | Draw through the second new star or exhaustion. Add the rehearsal cards.
+Cast | Open once or pass. Go to the guest check in weeks 10–12, otherwise settle.
+Guest | Check three sellouts and book one eligible actor. Failure ends the season.
+Settle | Pay the weekly balance. Negative cash loses. Week 12 with cash of £0 or more wins.
+Prepare | Hire, hold, discard and advance to the next closure decision.
 
 ### 1. Decide which curtains come down
 
-Review the fee for keeping each show another week. Close any number of runs. Retire each closed script, put its entire cast in the discard and empty its house. These cards can appear in a refill this week. Every surviving show keeps its cast and its original billing. A closed house can reopen this week.
+Review the fee for keeping each show another week. Close any number of runs. Retire each closed script, put its entire cast in the discard and empty its house. These cards can appear in a refill this week. Every surviving show keeps its cast and its original billing. A released actor must be drawn again to appear this week. A closed house can reopen this week.
 
 ### 2. Call the audition
 
@@ -145,19 +155,85 @@ Week | Fresh draw | Close first | Opening and appeal | Hold | Hire or guest | Gr
 
 **Week 9.** The company starts with exactly the £2 needed to open *Bell*. Spending £1 more on an earlier hire would prevent this line. Iris and Dan stay in rehearsal together so the last Lantern opening is safe.
 
+**Weeks 10–11.** This line has secured two eligible guests in rehearsal. Kit and Eve both qualify for either remaining slot. Their order has no effect here. All six scripts have been used, so closing a house would lose the festival.
+
 **Week 12.** The three runs earn £15 and cost £10 + £6 + £3 to extend. The remaining £9 covers the shortfall and £5 overhead exactly. All twelve cards are accounted for in three casts and three guest appearances.
+
+## The Crown replacement
+
+Try a second season with the original rules. The Crown opens in week 7. It changes productions in week 11, avoiding the £10 and £15 extension fees in weeks 11 and 12. The lead and supporting actor stay the same. The suspense is whether you can get the crew back.
+
+The table lists the cards to keep after casting. Read the Hold column left to right and keep the first two **available** names, leaving unused spaces empty. Pass when no opening is listed. End cash includes any hires.
+
+Week | Close or open | Hold priority | Agency and festival | End cash
+---: | --- | --- | --- | ---:
+1 | Thief ABH, appeal 6 | RK | — | £21
+2 | Ferry ERP, appeal 7 | AERBF | — | £23
+3 | — | AERBF | — | £24
+4 | Close Thief | AERBF | — | £21
+5 | Close Ferry | AERBF | — | £16
+6 | — | AERBF | Hire T | £7
+7 | Will AET, appeal 8 | RBF | — | £6
+8 | — | RBF | — | £6
+9 | Door RBH, appeal 7 | FKPD | Hire V | £4
+10 | Bell KFP, appeal 8 | D | Guest V, hire W | £2
+11 | Close Will, open Mask AEW, appeal 8 | — | Guest D, hire I | £5
+12 | — | — | Guest I | £7
+
+**Why the cast comes together.** Keep Felix while Ada and Bea are on stage. When *Thief* closes in week 4, Ada and Bea are the only two circulating stars, so both must appear. Keep them. After *Ferry* closes, Eve is one of three circulating stars. If she misses week 5, she is still in the draw pile ahead of the next refill. Holding Ada and Eve by week 6 guarantees both actors when the director arrives.
+
+Once *Will* opens, two of Rose, Bea and Felix go into rehearsal. This leaves only one circulating star, so the next audition reaches everyone. Keep Rose and Bea for *Door*. The same draw rule lets you gather Kit, Felix and the pianist for *Bell*.
+
+**The actual wager comes in week 10.** You have £7 after settlement. Vera has covered the drama guest appearance. Dan will cover Song and Iris will cover Comedy.
+
+Choice | Consequence
+--- | ---
+Pay £5 for W now | Keep Dan. W arrives first next week. The only refill contains A, E and T. Even if T comes last, A and E plus W can open *Mask*. Hire I after week 11. Finish at £7.
+Hire I for £3 now and reuse T | Hold Dan. In week 11, I arrives before the A, E, T refill. If T appears before the second star, use AET in *Mask*, book Dan as guest and hold Iris. Finish at £12. If T comes last, the Crown stays dark and the game ends.
+Delay the same gamble | Hire I in week 10, keep *Will* for week 11 and hold I after Dan's appearance. The company enters week 12 with £2. Close *Will*, draw T before the second star and open *Mask* for exactly £2. Success finishes at £3.
+
+T comes last in two of the six possible orders of A, E and T. Waiting until week 12 leaves that risk unchanged and costs £9 on a successful finish. A player aiming for a win has a clear reason to pay for W. The last meaningful decision in this line happens in week 10.
+
+## Shuffle trials
+
+**10,000 shuffled seasons per plan.** These measure how often a particular set of instructions succeeds. A blocked plan stops at its first unavailable action. A human might recover differently. The original season above is a separate fixed replay.
+
+Strategy | Wins | Where the plan failed
+--- | ---: | ---
+Crown replacement with W | 10,000 | None
+Reuse T in week 11 | 6,693 | 3,307 missed T
+With W, hold at most one star in weeks 2–8 | 3,682 | 5,017 missed a week 7 cast and 1,301 missed a week 9 cast
+With W, hold nothing in weeks 2–8 | 195 | 8,965 missed a week 7 cast and 840 missed a week 9 cast
+
+<details>
+<summary>Replay the comparison</summary>
+
+Use Python 3.12, one `random.Random` instance per integer seed from 0 through 9,999, reset for each strategy. Keep the fixed opener. Append closed casts in lead, support, crew order to the discard, then append unused cards at cleanup in ascending card-ID order. Shuffle the discard in place only on refill, drawing from the left. Use the Crown table's priority order and no knowledge of the hidden pile. In the one-star test leave the other space empty during weeks 2–8. Those priority lists contain only stars at the point of selection. Other weeks use the printed holds.
+
+</details>
+
+## One star in rehearsal
+
+**Optional playtest.** Keep both rehearsal spaces, but let only one contain a star when the week ends. The other can hold crew or an unknown. Everything else stays the same. A player using both spaces creatively may outperform the restricted plan in the table.
+
+For a verified finish, follow the Crown table with one held star during weeks 2–8. Use these refill orders whenever the draw pile runs out.
+
+**W3** KD · **W4** ABKDH · **W5** BEFPR · **W7** EKDFPRBH · **W9** KDPBF · **W10** PD · **W11** TAE · **W12** T
+
+In week 7, Ada waits in rehearsal, T arrives first and Eve is the first card of the refill. The season ends at £7. The standard season still permits two held stars.
 
 ## Playing on iPhone
 
 Keep three house marquees above a scrollable audition and two fixed rehearsal spaces. Each marquee shows appeal, run age and **next week's net income**. Tap a script to highlight legal casts. Put the lead in the left slot and show the star they would gain before confirmation. Offer tap-to-place as well as drag.
 
-Allow edits until closing reveals a draw or committing the bill settles a week. Save the week, phase, cash, card locations and order, permanent stars, open bills with frozen ratings, retired scripts, guest history and shuffle state. Resuming during an audition must reveal the same next card.
+Let the player undo closures until they tap **Call audition**. Revealing the first card locks those closures. Allow casting and guest changes until the player commits the bill. On an all-dark week, show the cash cost and the two people being protected for a future opening. If all remaining assignments have the same outcome, offer a preview and a single **Finish festival** action. Never skip an available replacement or an unresolved draw. Save the week, phase, cash, card locations and order, permanent stars, open bills with frozen ratings, retired scripts, guest history and shuffle state. Resuming during an audition must reveal the same next card.
 
-## Next revision
+## What to test next
 
-**v0.1 · 18 December 2026.** The guest program gives the bench a job during the festival. The replay demonstrates one legal finish under specified draws. Costs, draw order and play time remain provisional.
+In the original replay no show opens in weeks 3, 5, 6 or 7. The Crown replacement also has four weeks without openings, including two with every house dark. Its rehearsals absorb every shuffle tested. The next question is whether players have a reason to change their timetable.
 
-- **First test.** Replay the table. Check that a held star never cuts a draw short, a new star never improves their opening and a closed show's cards enter only the discard.
-- **Then vary the refills.** Record when a player first knows they cannot recover, which missing crew or actor caused it and how often £2 blocks an opening. Compare the current rules with one paid callback per week.
-- **Watch the last two weeks.** This replay books both guests in advance. If most plays end with two automatic turns, test resolving fully booked weeks together or letting guests change the extension fee.
-- **Revision record.** Keep the current rules above. For each change append the date, observed problem, changed rule and result of replaying the season. Preserve a new reference season when a rule invalidates this one.
+1. Give a second player the one-star rule and let them use both slots. Log whether the missed week 7 casting can be rescued by reserving a crew member or shifting a premiere. Count recovered wins separately from abandoned plans.
+2. Compare week 10 boards with and without a spare script. Record the last week in which two legal choices lead to materially different viable seasons. If all such choices still occur before week 11, try announcing the guest order at the start of the season in different permutations.
+3. Preserve the original £0 ledger and the £7 replacement line as checks whenever casting or income changes.
+
+**Revision 0.2.** Clarified closure timing, festival replacements and rehearsal. Added Vera and the touring manager to a second season. The original economy and victory conditions remain available unchanged.
