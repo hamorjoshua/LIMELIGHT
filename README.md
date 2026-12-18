@@ -10,3 +10,4 @@ Book three theaters across twelve weeks. A sellout promotes your lead to a star,
 - [Original festival season](DESIGN.md#a-season-you-can-replay)
 - [A festival premiere in week 11](DESIGN.md#the-crown-replacement)
 - [Shuffle trials and limitations](DESIGN.md#shuffle-trials)
+- [Adaptive player, replay tests and reproducible results](TRIALS.md)

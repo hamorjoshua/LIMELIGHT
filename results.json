@@ -1,0 +1,91 @@
+{
+  "example_seeds": {
+    "planner / Mask-AET Door-BRH Bell-DFP Will-AEW / win": 0,
+    "planner one star / Mask-AET Door-BRH Bell-DFP Will-AEW / win": 1,
+    "planner one star / Mask-ART Door-BEH Bell-DFP / week 11 / dark or weak house": 2,
+    "planner one star / Mask-ART Door-BEH Bell-DFP Will-AJT / win": 5,
+    "planner one star / Will-BAT Bell-EFP Door-DKH / week 11 / dark or weak house": 0,
+    "planner one star / Will-BAT Bell-EFP Door-DKH Mask-ART / win": 22
+  },
+  "festival_lines": {
+    "planner": {
+      "Mask-AET Door-BRH Bell-DFP Will-AEW": 10000
+    },
+    "planner one star": {
+      "Mask-AET Door-BRH Bell-DFP Will-AEW": 4983,
+      "Mask-ART Door-BEH Bell-DFP": 1075,
+      "Mask-ART Door-BEH Bell-DFP Will-AJT": 2242,
+      "Will-BAT Bell-EFP Door-DKH": 572,
+      "Will-BAT Bell-EFP Door-DKH Mask-ART": 1128
+    }
+  },
+  "outcomes": {
+    "Crown W": {
+      "win": 10000
+    },
+    "empty holds": {
+      "week 7": 8965,
+      "week 9": 840,
+      "win": 195
+    },
+    "one star": {
+      "week 7": 5017,
+      "week 9": 1301,
+      "win": 3682
+    },
+    "planner": {
+      "win": 10000
+    },
+    "planner one star": {
+      "week 11 / dark or weak house": 1647,
+      "win": 8353
+    },
+    "reuse T": {
+      "week 11": 3307,
+      "win": 6693
+    }
+  },
+  "paired": {
+    "planner": {
+      "win -> win": 10000
+    },
+    "planner one star": {
+      "week 7 -> week 11 / dark or weak house": 1647,
+      "week 7 -> win": 3370,
+      "week 9 -> win": 1301,
+      "win -> win": 3682
+    }
+  },
+  "seeds": [
+    0,
+    9999
+  ],
+  "week_7_reservations": {
+    "planner": {
+      "BF": 1575,
+      "BR": 1202,
+      "HB": 4729,
+      "HR": 1603,
+      "RF": 891
+    },
+    "planner one star": {
+      "B": 422,
+      "BD": 179,
+      "BK": 319,
+      "BP": 807,
+      "F": 686,
+      "FD": 294,
+      "FH": 325,
+      "FK": 489,
+      "FP": 845,
+      "HB": 1573,
+      "HF": 1607,
+      "HR": 756,
+      "PF": 863,
+      "R": 202,
+      "RD": 108,
+      "RK": 192,
+      "RP": 333
+    }
+  }
+}
