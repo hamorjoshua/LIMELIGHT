@@ -1,0 +1,402 @@
+:root {
+  --illustration: url('/art/theater.webp');
+  --portraits: url('/art/company.webp');
+  --bills: url('/art/bills.webp');
+}
+
+:root {
+  --gilt: #f1c57f;
+  --white: #fff9e9;
+}
+body {
+  background: var(--paper);
+}
+main {
+  background-color: var(--paper);
+  background-image:
+    repeating-linear-gradient(114deg, transparent 0 2px, #63361104 2px 3px),
+    repeating-linear-gradient(15deg, transparent 0 2px, #5d331203 2px 3px);
+}
+.nav {
+  padding: 3px 6px 3px 15px;
+}
+.nav h1 {
+  font-size: 1.65rem;
+  color: #fff5dc;
+}
+.nav .tool {
+  color: #f8e4b9;
+}
+.nav .tool:disabled {
+  opacity: 0.47;
+}
+header {
+  border-bottom: 1px solid #ce994e;
+}
+#top {
+  padding: 9px 5px 10px;
+  border-bottom: 1px solid #c79c5c;
+  background: linear-gradient(#fffee82a, #643e0f05);
+}
+.stats small {
+  font-weight: 820;
+  letter-spacing: 0.125em;
+  font-size: 0.66rem;
+}
+.stats strong {
+  font-size: 1.25rem;
+  font-weight: 670;
+  letter-spacing: -0.02em;
+}
+.stats > div + div {
+  border-color: #ae864c80;
+}
+#board {
+  border-radius: 0;
+  box-shadow: 0 1px #977545;
+}
+#bottom {
+  padding: 15px 16px 24px;
+}
+.heading {
+  margin-bottom: 10px;
+}
+.heading > small {
+  font-size: 0.69rem;
+  letter-spacing: 0.135em;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.heading > small:after {
+  content: '';
+  height: 1px;
+  flex: 1;
+  background: linear-gradient(90deg, var(--accent), transparent);
+  opacity: 0.42;
+}
+.heading h2 {
+  font-size: 1.75rem;
+  font-weight: 620;
+  letter-spacing: -0.045em;
+}
+p {
+  font-size: 0.92rem;
+  line-height: 1.37;
+}
+button:not(.tool, .link, .house) {
+  border-radius: 5px;
+  border: 1px solid #89613970;
+  box-shadow:
+    0 1.5px 0 #77431833,
+    inset 0 0 0 2px #ffedbd1f;
+}
+button.go {
+  background: var(--accent);
+  color: #fffef3;
+}
+button.selected:not(.house) {
+  border-color: var(--accent);
+  box-shadow: inset 0 0 0 1px var(--accent);
+}
+button.link {
+  font-size: 0.88rem;
+  line-height: 1.1;
+}
+.row {
+  padding: 7px 0;
+}
+.group {
+  gap: 8px;
+}
+
+@media (max-width: 365px) {
+  .nav {
+    padding-left: 11px;
+  }
+  .nav h1 {
+    font-size: 1.39rem;
+  }
+  .stats small {
+    letter-spacing: 0.065em;
+  }
+  #bottom {
+    padding: 12px 11px 20px;
+  }
+  .heading h2 {
+    font-size: 1.62rem;
+  }
+}
+@media (max-width: 819px) and (min-height: 640px) and (orientation: portrait) {
+  main > #bottom {
+    flex: 1 1 auto;
+    min-height: 125px;
+    overflow-y: auto;
+  }
+}
+@media (min-width: 820px) and (min-height: 485px) {
+  main > #top {
+    padding-bottom: 13px;
+  }
+  #board {
+    overflow: hidden;
+    border-radius: 6px;
+  }
+  #bottom {
+    border-radius: 6px;
+  }
+}
+
+:root {
+  --ink: #3b1827;
+  --accent: #932534;
+}
+.nav h1 {
+  font-size: 1.64rem;
+  letter-spacing: 0.035em;
+  text-transform: uppercase;
+  font-variation-settings:
+    'opsz' 144,
+    'SOFT' 0;
+  font-weight: 520;
+}
+.stage {
+  aspect-ratio: 1.5;
+  background: var(--illustration) center/cover;
+  container-type: inline-size;
+}
+.bills {
+  inset: 0 1.45%;
+}
+.theatre {
+  height: 8.6%;
+  top: 17.7%;
+  font-size: 3.43cqw;
+  line-height: 1;
+  color: #ffda85;
+  text-transform: uppercase;
+  letter-spacing: 0.07em;
+  font-weight: 660;
+}
+button.house {
+  padding: 0;
+  font-size: 3.68cqw;
+}
+.bill,
+.bill:has(.run-age) {
+  top: 35.9%;
+  height: 40.7%;
+  line-height: 1.08;
+  gap: 0.27em;
+  left: 10%;
+  right: 10%;
+  text-shadow:
+    0 1px 2px #1b031c,
+    0 1px 4px #18000e;
+}
+.bill b {
+  font-size: 1em;
+  line-height: 1.06;
+  text-wrap: balance;
+  max-width: 81%;
+  color: #ffefc7;
+}
+.bill em {
+  font-size: 0.66em;
+  font-weight: 760;
+  letter-spacing: 0.082em;
+  color: #ffc767;
+}
+.bill .run-age,
+.bill .net {
+  font-size: 0.76em;
+  line-height: 1.2;
+}
+.bill .run-age {
+  letter-spacing: -0.015em;
+  color: #fff4e0;
+}
+.bill .star {
+  font-size: 1.7em;
+}
+/* A radial pool of light anchors a title when a company is booked. */
+.house:has(.run-age):before {
+  content: '';
+  position: absolute;
+  inset: 33% 14% 22% 14%;
+  background: radial-gradient(ellipse closest-side, #b75b2d75 35%, transparent 98%);
+}
+.closing .bill {
+  background: #351429e6;
+}
+.weeks {
+  background: #34111d;
+  padding: 3px 7px 6px;
+  gap: 2px;
+  border-top: 1px solid #ac6c33;
+}
+.weeks span {
+  font-size: 0.82rem;
+  padding: 3px 0;
+}
+.weeks .now {
+  border-radius: 2px;
+}
+.seat {
+  display: flex;
+  align-items: center;
+  text-align: left;
+  gap: 8px;
+  min-width: 0;
+  width: 100%;
+}
+.seat i {
+  flex: none;
+  display: inline-block;
+  width: 46px;
+  aspect-ratio: 1;
+  background: var(--portraits) var(--x) var(--y) / 400% 400%;
+  border-radius: 2px;
+  box-shadow: 0 0 0 0.7px #5a2d2190;
+}
+.seat .fame {
+  color: #ac510d;
+  font-size: 0.92em;
+  margin-right: 1px;
+}
+.seat small {
+  margin: 4px 0 0;
+  font-size: 0.775rem;
+  font-weight: 600;
+  line-height: 1.2;
+}
+.seat .who {
+  font-family: Display, serif;
+  font-size: 1.045rem;
+  font-weight: 630;
+  line-height: 1.05;
+}
+.seat small {
+  font-family: Body, sans-serif;
+  letter-spacing: 0;
+  text-transform: none;
+}
+button:has(.seat) {
+  padding: 5px;
+  text-align: left;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 3px;
+}
+button:has(.seat):disabled {
+  opacity: 0.78;
+  background: #eadcc5;
+}
+button:has(.seat):disabled i {
+  filter: saturate(0.56);
+}
+button:has(.seat) > small {
+  margin: -2px 0 0 56px;
+  color: var(--accent);
+  font-weight: 700;
+}
+button:has(.seat).selected {
+  opacity: 1;
+}
+button.selected:has(.seat) .seat i {
+  filter: none;
+}
+article .seat {
+  width: auto;
+}
+article .seat i {
+  width: 44px;
+}
+.group.three button {
+  padding: 8px 4px;
+}
+.group.three button small {
+  font-size: 0.71rem;
+  letter-spacing: 0.055em;
+  text-transform: uppercase;
+  font-weight: 680;
+}
+@media (max-width: 365px) {
+  .seat i {
+    width: 37px;
+  }
+  .seat {
+    gap: 5px;
+  }
+  .seat small {
+    font-size: 0.735rem;
+  }
+  .seat .who {
+    font-size: 0.98rem;
+  }
+  .group.two:has(.seat) {
+    gap: 6px;
+  }
+}
+
+.poster {
+  display: block;
+  position: relative;
+  background: var(--bills) var(--px) var(--py) / 300% 200%;
+  aspect-ratio: 1;
+  box-shadow:
+    0 1px 3px #13060470,
+    0 0 0 0.5px #fff3d4;
+  border-radius: 1px;
+  flex: none;
+  width: 100%;
+}
+.stage .poster {
+  width: 17.5cqw;
+  transform: rotate(-2.5deg);
+  margin-bottom: 3px;
+}
+.production {
+  display: flex;
+  align-items: center;
+  gap: 15px;
+  padding: 12px 0;
+  border-bottom: 1px solid var(--line);
+}
+.production .poster {
+  width: 35%;
+}
+.production h3 {
+  margin-bottom: 7px;
+}
+.group.two:has(.poster) {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+button:has(> .poster) {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: start;
+  gap: 8px;
+  padding: 6px 6px 9px;
+}
+button .poster {
+  width: 100%;
+}
+button:has(.poster) small {
+  line-height: 1.45;
+}
+.group.three + .line {
+  padding: 0;
+}
+.group.three + .line + div {
+  margin-top: 5px;
+}
+
+@media (min-width: 820px) and (min-height: 485px) {
+  main > #board,
+  main > #top {
+    max-width: min(540px, max(310px, calc(138dvh - 250px)));
+    margin-inline: auto;
+  }
+}

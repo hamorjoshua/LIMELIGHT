@@ -455,17 +455,9 @@ article input {
   }
 }
 
-:root {
-  --ink: #411f34;
-  --accent: #993942;
-}
 .stage {
   position: relative;
   background: #31172b;
-}
-.stage svg {
-  width: 100%;
-  display: block;
 }
 .bills {
   position: absolute;

@@ -7,9 +7,9 @@ export default defineConfig({
       name: 'Limelight',
       shortName: 'Limelight',
       cachePrefix: 'limelight',
-      theme: '#411f34',
-      background: '#f6ecd9',
-      bar: '#411f34',
+      theme: '#341425',
+      background: '#f7ead0',
+      bar: '#341425',
     }),
   ],
 })

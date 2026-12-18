@@ -1,5 +1,6 @@
 import { mount, stat, head, btn, go, row, sign, money } from './session.ts'
-import { board, details } from './art.ts'
+import { board, details, poster } from './art.ts'
+import './art.css'
 import {
   initial,
   step,
@@ -26,7 +27,8 @@ const rules = `<h3>Fill all three houses</h3><p>Sell out every house in each of 
 <h3>Festival guests</h3><p>Week 10 needs Drama 2, week 11 Song 2, week 12 Comedy 2. Guests leave the deck. You can replace shows during the festival if the new production also sells out.</p>`
 const person = (s: State, id: string) => {
   const a = actors[id]
-  return `${s.stars.includes(id) ? '<span class="fame">★</span> ' : ''}${names[id]}<small>${
+  const index = 'ARKBDEFIJVHPTW'.indexOf(id)
+  return `<span class="seat"><i style="--x:${((index % 4) * 100) / 3}%;--y:${(Math.floor(index / 4) * 100) / 3}%" aria-hidden="true"></i><span class="who">${s.stars.includes(id) ? '<span class="fame">★</span> ' : ''}${names[id]}<small>${
     a
       ? a
           .slice(0, 3)
@@ -35,7 +37,7 @@ const person = (s: State, id: string) => {
         '  ' +
         a[3]
       : 'Crew'
-  }${s.held.includes(id) ? ' · Held' : ''}</small>`
+  }${s.held.includes(id) ? ' · Held' : ''}</small></span></span>`
 }
 function panel(s: State) {
   if (s.phase === 'close') {
@@ -114,7 +116,7 @@ function panel(s: State) {
         : 'No unused script has a dark house.',
   )
   if (!p) {
-    out += `<div class="group two">${available.map(({ script: x, i }) => btn('script:' + i, `${x.name}<small>${roles[x.lead]} · ${roles[x.support]}<br>${names[x.crew]} · Target ${x.target}</small>`, '', s.cash < 2)).join('')}</div>`
+    out += `<div class="group two">${available.map(({ script: x, i }) => btn('script:' + i, `${poster(i)}<span>${x.name}<small>${roles[x.lead]} · ${roles[x.support]}<br>${names[x.crew]} · Target ${x.target}</small></span>`, '', s.cash < 2)).join('')}</div>`
   } else {
     out += `<div class="group three">${[roles[p.lead], roles[p.support], names[p.crew]].map((role, i) => btn('slot:' + i, `${s.cast[i] ? names[s.cast[i]!] : role}<small>${['Lead', 'Support', 'Crew'][i]}</small>`, i === s.slot ? 'selected' : '')).join('')}</div>
   <div class="line"><small>Comedy · Drama · Song</small>${btn('script:-1', 'Change show', 'link')}</div>
