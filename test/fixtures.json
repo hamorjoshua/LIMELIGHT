@@ -1,0 +1,397 @@
+[
+  {
+    "seed": 0,
+    "mode": "standard",
+    "win": true,
+    "weeks": [
+      [
+        "AHRKB",
+        {
+          "script": "Thief",
+          "cast": "ABH",
+          "guest": "",
+          "hire": "",
+          "hold": "RK"
+        },
+        21
+      ],
+      [
+        "PDFE",
+        {
+          "script": "Ferry",
+          "cast": "ERP",
+          "guest": "",
+          "hire": "",
+          "hold": "F"
+        },
+        23
+      ],
+      [
+        "DK",
+        {
+          "script": "",
+          "cast": "",
+          "guest": "",
+          "hire": "",
+          "hold": "F"
+        },
+        24
+      ],
+      [
+        "HAKDB",
+        {
+          "script": "",
+          "cast": "",
+          "guest": "",
+          "hire": "",
+          "hold": "AB"
+        },
+        21
+      ],
+      [
+        "FDE",
+        {
+          "script": "",
+          "cast": "",
+          "guest": "",
+          "hire": "",
+          "hold": "AE"
+        },
+        16
+      ],
+      [
+        "RPHKDB",
+        {
+          "script": "",
+          "cast": "",
+          "guest": "",
+          "hire": "T",
+          "hold": "AE"
+        },
+        7
+      ],
+      [
+        "TFKPR",
+        {
+          "script": "Mask",
+          "cast": "AET",
+          "guest": "",
+          "hire": "",
+          "hold": "RF"
+        },
+        6
+      ],
+      [
+        "BDHPK",
+        {
+          "script": "",
+          "cast": "",
+          "guest": "",
+          "hire": "",
+          "hold": "HB"
+        },
+        6
+      ],
+      [
+        "FPR",
+        {
+          "script": "Door",
+          "cast": "BRH",
+          "guest": "",
+          "hire": "V",
+          "hold": "FP"
+        },
+        4
+      ],
+      [
+        "VDK",
+        {
+          "script": "Bell",
+          "cast": "DFP",
+          "guest": "V",
+          "hire": "W",
+          "hold": "K"
+        },
+        2
+      ],
+      [
+        "WAE",
+        {
+          "script": "Will",
+          "cast": "AEW",
+          "guest": "K",
+          "hire": "I",
+          "hold": ""
+        },
+        5
+      ],
+      [
+        "IT",
+        {
+          "script": "",
+          "cast": "",
+          "guest": "I",
+          "hire": "",
+          "hold": ""
+        },
+        7
+      ]
+    ]
+  },
+  {
+    "seed": 22,
+    "mode": "one",
+    "win": true,
+    "weeks": [
+      [
+        "AHRKB",
+        {
+          "script": "Thief",
+          "cast": "ABH",
+          "guest": "",
+          "hire": "",
+          "hold": "RK"
+        },
+        21
+      ],
+      [
+        "PDFE",
+        {
+          "script": "Ferry",
+          "cast": "ERP",
+          "guest": "",
+          "hire": "",
+          "hold": "F"
+        },
+        23
+      ],
+      [
+        "KD",
+        {
+          "script": "",
+          "cast": "",
+          "guest": "",
+          "hire": "",
+          "hold": "F"
+        },
+        24
+      ],
+      [
+        "BHA",
+        {
+          "script": "",
+          "cast": "",
+          "guest": "",
+          "hire": "",
+          "hold": "A"
+        },
+        21
+      ],
+      [
+        "DKPER",
+        {
+          "script": "",
+          "cast": "",
+          "guest": "",
+          "hire": "",
+          "hold": "A"
+        },
+        16
+      ],
+      [
+        "HBF",
+        {
+          "script": "",
+          "cast": "",
+          "guest": "",
+          "hire": "T",
+          "hold": "A"
+        },
+        7
+      ],
+      [
+        "TFPB",
+        {
+          "script": "Will",
+          "cast": "BAT",
+          "guest": "",
+          "hire": "",
+          "hold": "PF"
+        },
+        6
+      ],
+      [
+        "EHKDR",
+        {
+          "script": "",
+          "cast": "",
+          "guest": "",
+          "hire": "",
+          "hold": "PE"
+        },
+        6
+      ],
+      [
+        "KFHR",
+        {
+          "script": "Bell",
+          "cast": "EFP",
+          "guest": "",
+          "hire": "V",
+          "hold": "RK"
+        },
+        4
+      ],
+      [
+        "VDH",
+        {
+          "script": "Door",
+          "cast": "DKH",
+          "guest": "V",
+          "hire": "I",
+          "hold": "R"
+        },
+        3
+      ],
+      [
+        "IBTA",
+        {
+          "script": "Mask",
+          "cast": "ART",
+          "guest": "B",
+          "hire": "",
+          "hold": "I"
+        },
+        8
+      ],
+      [
+        "",
+        {
+          "script": "",
+          "cast": "",
+          "guest": "I",
+          "hire": "",
+          "hold": ""
+        },
+        9
+      ]
+    ]
+  },
+  {
+    "seed": 2,
+    "mode": "one",
+    "win": false,
+    "weeks": [
+      [
+        "AHRKB",
+        {
+          "script": "Thief",
+          "cast": "ABH",
+          "guest": "",
+          "hire": "",
+          "hold": "RK"
+        },
+        21
+      ],
+      [
+        "PDFE",
+        {
+          "script": "Ferry",
+          "cast": "ERP",
+          "guest": "",
+          "hire": "",
+          "hold": "F"
+        },
+        23
+      ],
+      [
+        "KD",
+        {
+          "script": "",
+          "cast": "",
+          "guest": "",
+          "hire": "",
+          "hold": "F"
+        },
+        24
+      ],
+      [
+        "AB",
+        {
+          "script": "",
+          "cast": "",
+          "guest": "",
+          "hire": "",
+          "hold": "A"
+        },
+        21
+      ],
+      [
+        "KHDFB",
+        {
+          "script": "",
+          "cast": "",
+          "guest": "",
+          "hire": "",
+          "hold": "A"
+        },
+        16
+      ],
+      [
+        "RPE",
+        {
+          "script": "",
+          "cast": "",
+          "guest": "",
+          "hire": "T",
+          "hold": "A"
+        },
+        7
+      ],
+      [
+        "TRPF",
+        {
+          "script": "Mask",
+          "cast": "ART",
+          "guest": "",
+          "hire": "",
+          "hold": "FP"
+        },
+        6
+      ],
+      [
+        "HDEKB",
+        {
+          "script": "",
+          "cast": "",
+          "guest": "",
+          "hire": "",
+          "hold": "HB"
+        },
+        6
+      ],
+      [
+        "DEKF",
+        {
+          "script": "Door",
+          "cast": "BEH",
+          "guest": "",
+          "hire": "V",
+          "hold": "FK"
+        },
+        4
+      ],
+      [
+        "VPD",
+        {
+          "script": "Bell",
+          "cast": "DFP",
+          "guest": "V",
+          "hire": "J",
+          "hold": "K"
+        },
+        3
+      ]
+    ]
+  }
+]
