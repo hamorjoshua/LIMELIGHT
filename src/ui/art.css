@@ -1,5 +1,6 @@
 :root {
   --illustration: url('/art/theater.webp');
+  --agency: url('/art/agency.webp');
   --portraits: url('/art/company.webp');
   --bills: url('/art/bills.webp');
 }
@@ -255,7 +256,7 @@ button.house {
   display: inline-block;
   width: 46px;
   aspect-ratio: 1;
-  background: var(--portraits) var(--x) var(--y) / 400% 400%;
+  background: var(--portraits) var(--x) var(--y) / 400% var(--rows, 400%);
   border-radius: 2px;
   box-shadow: 0 0 0 0.7px #5a2d2190;
 }
@@ -398,5 +399,335 @@ button:has(.poster) small {
   main > #top {
     max-width: min(540px, max(310px, calc(138dvh - 250px)));
     margin-inline: auto;
+  }
+}
+
+/* The house board and the weekly company book */
+:root {
+  --stock:
+    repeating-linear-gradient(114deg, transparent 0 2px, #63361105 2px 3px),
+    repeating-linear-gradient(15deg, transparent 0 2px, #5d331204 2px 3px),
+    linear-gradient(105deg, #f8e6c2, #fff6e1 55%, #f7e6c8);
+}
+.nav {
+  max-width: 1150px;
+}
+.nav h1 {
+  margin: 0 auto 0 0;
+  color: #ffedc6;
+  letter-spacing: 0.04em;
+}
+.nav h1 span {
+  color: #edbc68;
+  font-size: 0.83em;
+  margin-right: 8px;
+}
+.nav .mode,
+.tool span {
+  display: none;
+}
+.nav .tool:not(:disabled):hover {
+  color: white;
+  background: #ffffff0e;
+}
+main {
+  background: var(--stock);
+}
+.opening {
+  gap: 16px;
+  padding: 14px 0;
+  align-items: center;
+  margin: 14px 0 8px;
+}
+.opening .poster {
+  width: 37%;
+  max-width: 154px;
+  transform: rotate(-2deg);
+  box-shadow: 0 2px 5px #170c0544;
+}
+.opening small {
+  color: var(--accent);
+  margin: 0 0 4px;
+}
+.opening h3 {
+  margin-bottom: 4px;
+  font-size: 1.4rem;
+}
+.faces {
+  display: flex;
+  gap: 2px;
+  align-items: center;
+  margin: 10px 0 1px;
+}
+.opening .face {
+  width: 33px;
+}
+.faces span {
+  margin-left: 5px;
+  font-size: 0.75rem;
+  line-height: 1.2;
+}
+.offers.group.two {
+  gap: 9px;
+}
+.offers button:has(> .poster) {
+  display: grid;
+  grid-template-columns: 32% 1fr;
+  text-align: left;
+  padding: 7px;
+  font-size: 0.94rem;
+}
+.offers button small {
+  font-size: 0.77rem;
+  line-height: 1.2;
+  margin: 3px 0;
+}
+.offers em {
+  font-style: normal;
+  font-size: 0.76rem;
+}
+.offers button:has(.good) {
+  border-color: var(--green);
+  background-color: #f7faeb;
+}
+button.go:hover:not(:disabled) {
+  background-color: #7d182a;
+}
+.stats small {
+  color: #79513e;
+}
+#bottom .line:has(+ .actions) {
+  margin-top: 6px;
+  border-top: 1px solid var(--line);
+  padding: 0;
+}
+#bottom .line + .actions {
+  margin-top: 0;
+}
+button.link {
+  padding: 0 3px;
+}
+@media (max-width: 550px) {
+  .nav {
+    padding: 1px 3px 1px 10px;
+  }
+  .nav h1 {
+    font-size: clamp(1rem, 5vw, 1.38rem);
+  }
+  .nav h1 span {
+    display: none;
+  }
+  .nav .tool {
+    min-width: clamp(36px, 11vw, 44px);
+  }
+  .opening {
+    gap: 12px;
+    padding-block: 12px;
+  }
+  .opening .poster {
+    width: 31%;
+  }
+  .opening .face {
+    width: 27px;
+  }
+  .opening h3 {
+    font-size: 1.17rem;
+  }
+}
+@media (min-width: 820px) and (min-height: 485px) {
+  #app > header {
+    background: #210c16;
+  }
+  .nav {
+    padding: 9px 18px;
+    gap: 8px;
+  }
+  .nav h1 {
+    font-size: 2rem;
+    margin: 0 7px 0 0;
+  }
+  .nav .mode {
+    display: block;
+    color: #e8bf7c;
+    border-left: 1px solid #926941;
+    padding: 4px 0 4px 15px;
+    margin-right: auto;
+  }
+  .nav .tool {
+    gap: 7px;
+    font-size: 0.85rem;
+    font-weight: 600;
+  }
+  .nav .tool span {
+    display: inline;
+  }
+  .nav [data-a='!undo'] span {
+    display: none;
+  }
+  main {
+    background: radial-gradient(ellipse at 45% 15%, #642337 0%, #361120 56%, #200c15 100%);
+    grid-template-columns: minmax(365px, 602px) minmax(373px, 490px);
+    column-gap: clamp(18px, 2.5vw, 40px);
+    padding: clamp(12px, 4.6dvh, 60px) 22px;
+    grid-template-rows: auto minmax(0, 1fr);
+  }
+  main > #board,
+  main > #top {
+    max-width: min(602px, calc(139dvh - 242px));
+  }
+  #board {
+    border: 1px solid #c48e49;
+    border-radius: 0 0 5px 5px;
+    box-shadow: 0 10px 24px #09010455;
+  }
+  #top {
+    background: linear-gradient(#381323, #2a0c1a);
+    color: var(--white);
+    padding: 15px 0;
+    border: 1px solid #c48e49;
+    border-bottom: none;
+    border-radius: 5px 5px 0 0;
+  }
+  .stats small {
+    color: #ecbf79;
+    font-size: 0.71rem;
+  }
+  .stats strong {
+    font-size: 1.5rem;
+  }
+  .weeks {
+    padding: 9px 12px;
+    border: none;
+  }
+  .weeks span {
+    font-size: 0.91rem;
+  }
+  #bottom {
+    padding: clamp(18px, 1.9vw, 28px);
+    background: var(--stock);
+    box-shadow:
+      0 10px 24px #09010455,
+      inset 0 0 0 5px #f4dfbb,
+      inset 0 0 0 6px #b59563;
+    border-radius: 4px;
+    border-color: #b59563;
+  }
+  #bottom .heading h2 {
+    font-size: 2.24rem;
+    margin: 8px 0 6px;
+  }
+  #bottom p {
+    font-size: 0.98rem;
+  }
+  #bottom .row {
+    padding: 10px 0;
+  }
+  #bottom .actions {
+    margin-top: 20px;
+  }
+  .opening {
+    margin: 19px 0 7px;
+    padding-block: 18px;
+  }
+  .opening .face {
+    width: 39px;
+  }
+  .opening h3 {
+    font-size: 1.55rem;
+  }
+}
+@media (min-width: 820px) and (max-width: 999px) {
+  .nav .tool span {
+    display: none;
+  }
+  .opening .face {
+    width: 30px;
+  }
+  .offers button:has(> .poster) {
+    grid-template-columns: 24% 1fr;
+    font-size: 0.84rem;
+  }
+}
+/* Give the cast and agency more space on a phone, while keeping all three house buttons. */
+@media (max-width: 819px) {
+  #top {
+    padding-block: 6px;
+  }
+  #bottom {
+    padding-block: 11px 14px;
+  }
+  .opening {
+    margin: 9px 0 4px;
+    padding-block: 9px;
+  }
+  .heading h2 {
+    font-size: 1.6rem;
+  }
+  .stage.offstage {
+    aspect-ratio: 3.15;
+    background-size: 100% auto;
+    background-position: center top;
+  }
+  .offstage .theatre {
+    top: 37%;
+    height: 18%;
+  }
+  .offstage .bill,
+  .offstage .bill:has(.run-age) {
+    top: 70%;
+    height: 30%;
+    background: #320e1e;
+    left: 0;
+    right: 0;
+    font-size: 0.81rem;
+    gap: 3px;
+    padding: 0 3px;
+  }
+  .offstage .bill b {
+    max-width: 100%;
+    font-size: 0.9em;
+  }
+  .offstage .bill em {
+    font-size: 0.72em;
+  }
+  .offstage .house:has(.run-age)::before,
+  .offstage .bill :is(.star, .poster, .run-age, .net),
+  .offstage + .weeks {
+    display: none;
+  }
+  .offstage .bills {
+    background: linear-gradient(transparent 68%, #320e1e 70%);
+  }
+  .offstage .house + .house .bill {
+    border-left: 1px solid #87564e;
+  }
+  .offers button:has(> .poster) {
+    display: flex;
+    flex-direction: row;
+    text-align: left;
+    gap: 6px;
+    padding: 5px;
+  }
+  .offers button .poster {
+    width: 28%;
+    margin: 0;
+  }
+  .offers button small {
+    font-size: 0.72rem;
+  }
+  .offers button {
+    font-size: 0.84rem;
+  }
+  .offers button em {
+    font-size: 0.72rem;
+  }
+  .group.three {
+    margin: 0 0 6px;
+  }
+  .heading + .line {
+    padding: 0;
+  }
+  #bottom .heading:has(+ .line) {
+    margin-bottom: 0;
   }
 }

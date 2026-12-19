@@ -148,12 +148,6 @@ main > section {
   position: relative;
   isolation: isolate;
 }
-#board > svg,
-.scene {
-  display: block;
-  width: 100%;
-  height: auto;
-}
 #bottom {
   padding: 14px 16px 22px;
   outline: none;
@@ -213,9 +207,6 @@ button {
   line-height: 1.22;
   box-shadow: 0 2px 1px #4034210d;
   touch-action: manipulation;
-  transition:
-    background 0.14s,
-    transform 0.14s;
 }
 button b,
 button span {
@@ -226,9 +217,7 @@ button:disabled {
   opacity: 0.45;
   box-shadow: none;
 }
-button:active:not(:disabled) {
-  transform: translateY(1px);
-}
+
 button:focus-visible,
 input:focus-visible,
 select:focus-visible {
@@ -448,13 +437,6 @@ article input {
     padding-top: 0;
   }
 }
-@media (prefers-reduced-motion: reduce) {
-  * {
-    transition: none !important;
-    animation: none !important;
-  }
-}
-
 .stage {
   position: relative;
   background: #31172b;

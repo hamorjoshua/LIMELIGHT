@@ -4,7 +4,7 @@
 
 Book three theaters across twelve weeks. A sellout promotes your lead to a star, shortening future auditions just when you need a deeper company.
 
-**Playable prototype · Revision 0.2** · Solo, portrait first, with a wider two-column layout for desktop.
+**Illustrated edition · Revision 0.3** · Solo, portrait first, with a wider two-column layout for desktop.
 
 Call auditions, cast the six scripts, sign hires and manage rehearsal through the festival in weeks 10–12. Standard allows two stars in rehearsal. Try **One star in rehearsal** on deal **22** to replay a winnable season in which the planner finishes with £9. Deal **2** shows where that same planner gets stuck. A different set of choices can change the outcome.
 
@@ -14,13 +14,22 @@ Use Node.js 22.18 or later. From the repository root, run `npm ci` and `npm run 
 
 Progress saves locally after each action. **New game** replaces the current save and lets you enter a deal number from 0 to 4294967295 or leave it blank. The opening deck is fixed. The number controls the subsequent shuffles. Repeat the same actions to reproduce the same draws.
 
-## Opening nights and notices
+## Direct an opening night
 
-Every week ends with the night itself: each lit house raises its curtain, fills its rows and reports its takings, and dark houses show what an empty week costs. Each opening plays out first as its own scene: the cast takes the stage, the appeal tally lights up against the sellout mark, and the critics give their stars. Meeting the target earns three stars, and each point above it adds one, up to five. Every festival night reviews all three houses, and the season's total is your score. Notices never change cash or victory, so every recorded replay and trial still holds. Auditions deal the week's cards one at a time and name the star who ended the call. A win ends in a curtain call with the season's playbill.
+Call the first audition, select **The Honest Thief** and try **Suggest cast**. Ada, Rose and the stagehand can fill the Lantern. **Raise the curtain** locks the bill. Read the illustrated scene, then choose who takes the last exchange.
+
+- **Spotlight Ada** to discover why the thief brought back the pearls. In Repertory the newly promoted lead earns *A Commanding Silence*, worth +1 appeal the next time Ada leads a drama.
+- **Give Rose the room** to play for laughs. In Repertory this sellout earns a £2 encore tonight. Ada still becomes a star.
+
+Each of the six scripts has two endings. The actors you cast deliver the lines. A shared school gives them an extra moment together. Every page is still and waits for you. Resume at the same choice or page after a reload.
+
+The London Evening Gazette covers each completed night, with opening reviews, returning casts, box office accounts and festival guests. Open **Scrapbook** to reread a scene and its review during the season. A new game replaces the scrapbook along with the save. Older saves start collecting issues at the next settlement.
 
 ## Repertory
 
-New games start in **Repertory**, a prototype rule set. Four hires rotate through the agency each week while the director stays on offer, every running show earns critics' stars each week, and raves earn extra receipts. Choose **Standard** under New game for the original season. `npm run sim` compares both rule sets over thousands of seeded seasons. See [Repertory](DESIGN.md#repertory) for the rules and results.
+New games start with £26, weekly reviews and a rotating agency. Festival reviews count double. Choosing a lead or supporting player changes both the scene and the reward. See [directing and rewards](DESIGN.md#directing-an-opening) for exact rules and simulation results.
+
+Choose **Standard** or **One star in rehearsal** for the original economy. You can direct the scenes in both modes. Your decisions there change the story and the newspaper only.
 
 ## Build and install
 
@@ -32,12 +41,13 @@ The Pages workflow builds and tests pushes to `main` and supports a manual run. 
 
 ## Artwork
 
-The three house buttons align with the illustrated stage. The company sheet supplies the cast portraits, and the six playbills appear in script selection and house details.
+The three house buttons align with the illustrated stage. The company and agency sheets supply cast portraits. The six playbills appear in script selection and house details. The scenes, finales and festival sheets supply 24 still illustrations. Ada and Rose have their own panels for *The Honest Thief*. Other pairings use the play’s setting and props alongside portraits of the actual cast.
 
 The service worker caches the illustrations in `public/art/` for offline play. The production build checks the Apple touch icon, browser icon, manifest icons, launch screens and their cache entries before deployment.
 
 ## Verify the rules
 
+- `node scripts/sim.ts --modes rep --direction lead --trace 0` follows Ada from the Lantern in week 1 to the Crown in week 7. Substitute `support` to test the other cue. Omitting direction preserves the original simulation control.
 - `npm test` checks the game engine against recorded plays and verifies Python-compatible seeded shuffles across a save and reload.
 - `python3 -m unittest discover` runs the Python replay and trial tests.
 - `python3 scripts/export_fixtures.py` regenerates `test/fixtures.json` from the Python player. Review any differences before committing them.

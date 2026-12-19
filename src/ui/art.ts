@@ -1,22 +1,18 @@
-import { actors, houses, runAt, scripts, rent, names, type State } from '../engine/index.ts'
+import { houses, runAt, scripts, rent, names, type State } from '../engine/index.ts'
 import { btn, sign } from './session.ts'
 
-/** Sprite position on the company sheet. Hires without a portrait wear a mask and their initial. */
 export function portrait(id: string) {
-  let i = 'ARKBDEFIJVHPTW'.indexOf(id)
-  const initial = i < 0 ? ` data-initial="${id}"` : ''
-  if (i < 0) i = Number(actors[id]?.[1] || 0) > Number(actors[id]?.[0] || 0) ? 15 : 14
-  return `style="--x:${((i % 4) * 100) / 3}%;--y:${(Math.floor(i / 4) * 100) / 3}%"${initial}`
+  const hire = 'LMNOGSQ'.indexOf(id)
+  const i = hire >= 0 ? hire : 'ARKBDEFIJVHPTW'.indexOf(id)
+  const rows = hire >= 0 ? 3 : 4
+  return `style="--x:${((i % 4) * 100) / 3}%;--y:${(Math.floor(i / 4) * 100) / (rows - 1)}%;${hire >= 0 ? '--portraits:var(--agency);--rows:300%' : ''}"`
 }
 const repeat = (n: number, draw: (i: number) => string) =>
   Array.from({ length: n }, (_, i) => draw(i)).join('')
 export const poster = (i: number) =>
   `<i class="poster" aria-hidden="true" style="--px:${(i % 3) * 50}%;--py:${Math.floor(i / 3) * 100}%"></i>`
 export function board(s: State) {
-  const petals = s.won
-    ? `<div class="petals" aria-hidden="true">${repeat(18, (i) => `<i style="--x:${(i * 37) % 100}%;--d:${(i * 0.53) % 4}s;--s:${0.7 + ((i * 7) % 5) / 10};--r:${(i * 67) % 360}deg"></i>`)}</div>`
-    : ''
-  return `<div class="stage${s.won ? ' won' : ''}">${petals}<div class="bills">${houses
+  return `<div class="stage${s.phase === 'cast' || s.phase === 'prepare' ? ' offstage' : ''}"><div class="bills">${houses
     .map((h, i) => {
       const b = runAt(s, i),
         closing = b && s.close.includes(String(b.id))

@@ -18,14 +18,15 @@ export const sign = (n: number) => (n > 0 ? '+' : '') + money(n)
 const glyphs: Record<string, string> = {
   undo: 'M9 4 3 10l6 6M3 10h11c9 0 9 10 1 10',
   book: 'M12 6Q7 3 2 5v14q5-2 10 1 5-3 10-1V5q-5-2-10 1v14',
+  press: 'M5 5h16v15H5a2 2 0 0 1-2-2V8h3v10M10 9h7M10 13h2v3h-2zM15 13h2M15 16h2',
   log: 'M5 3h14v18H5zM9 8h6M9 12h6M9 16h4',
   new: 'M5 8a8.5 8.5 0 1 1-1 7M5 3v5h5',
   close: 'M5 5l14 14M19 5 5 19',
 }
 function tool(action: string, title: string, disabled = false) {
   return btn(
-    '!' + action,
-    `<svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="${glyphs[action]}"/></svg>`,
+    action === 'press' ? '?press' : '!' + action,
+    `<svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="${glyphs[action]}"/></svg><span>${title}</span>`,
     'tool',
     disabled,
     `aria-label="${title}" title="${title}"`,
@@ -34,15 +35,14 @@ function tool(action: string, title: string, disabled = false) {
 type Game<S extends Base> = {
   name: string
   modes: Record<string, string>
-  rules: string
+  rules: (s: S) => string
   initial: (seed: number, mode: string) => S
   step: (s: S, action: string) => void
   top: (s: S) => string
   board: (s: S) => string
   panel: (s: S) => string
   help?: (s: S, topic: string) => [string, string]
-  /** A staged scene shown after a committed action, such as an opening night. */
-  reveal?: (before: S, after: S, action: string) => string
+  page: (s: S, view: string) => string
   /** Extra content for the panel once the season has ended. */
   ending?: (s: S) => string
   version: number
@@ -55,23 +55,8 @@ export function mount<S extends Base>(g: Game<S>) {
   toast.id = 'toast'
   toast.setAttribute('role', 'status')
   document.body.append(toast)
-  const show = document.createElement('dialog')
-  show.className = 'show'
-  show.setAttribute('aria-labelledby', 'show-title')
-  document.body.append(show)
-  let shown = 0
-  const stage = (html: string) => {
-    show.classList.remove('skip')
-    show.innerHTML =
-      html + `<div class="actions cue" style="--at:${shown}s">${go('!dismiss', 'Continue')}</div>`
-    show.showModal()
-    show.scrollTop = 0
-    show.querySelector<HTMLButtonElement>('[data-a="!dismiss"]')!.focus({ preventScroll: true })
-  }
-  // A tap away from the button skips straight to the end of the scene.
-  show.addEventListener('click', (e) => {
-    if (!(e.target as HTMLElement).closest('button')) show.classList.add('skip')
-  })
+  const folio = el('#folio')
+  let view = ''
   let timer: number,
     volatile = false
   const fresh = () => crypto.getRandomValues(new Uint32Array(1))[0]!
@@ -86,7 +71,7 @@ export function mount<S extends Base>(g: Game<S>) {
   }
   const save = () => {
     try {
-      localStorage.setItem(key, JSON.stringify({ state, undo }))
+      localStorage.setItem(key, JSON.stringify({ state, undo, view }))
     } catch {
       volatile = true
     }
@@ -96,10 +81,15 @@ export function mount<S extends Base>(g: Game<S>) {
     if (!modal.open) modal.showModal()
     modal.scrollTop = 0
   }
-  function render(just = '') {
-    document.documentElement.dataset.just = just
+  function render() {
     el('header').innerHTML =
-      `<div class="nav"><h1>${g.name}</h1>${tool('undo', 'Undo selection', !undo.length)}${tool('log', 'Ledger')}${tool('book', 'How to play')}${tool('new', 'New game')}</div>`
+      `<div class="nav"><h1><span aria-hidden="true">✦</span>${g.name}</h1><small class="mode">${g.modes[state.mode]}</small>${tool('undo', 'Undo selection', !undo.length)}${tool('press', 'Scrapbook')}${tool('log', 'Ledger')}${tool('book', 'How to play')}${tool('new', 'New game')}</div>`
+    const content = g.page(state, view)
+    folio.hidden = !content
+    el('main').hidden = !!content
+    folio.innerHTML = content
+    if (volatile) say('Device storage is unavailable. This session is temporary.')
+    if (content) return
     el('#top').innerHTML = `<div class="stats">${g.top(state)}</div>`
     el('#board').innerHTML = g.board(state)
     el('#bottom').innerHTML = state.result
@@ -111,15 +101,19 @@ export function mount<S extends Base>(g: Game<S>) {
         (g.ending?.(state) ?? '') +
         `<div class="actions">${btn('!log', 'Ledger')}${go('!new', 'New game')}</div>`
       : g.panel(state)
-    if (volatile) say('Device storage is unavailable. This session is temporary.')
   }
   function menu(action: string) {
     if (action === '!close') modal.close()
-    if (action === '!dismiss') show.close()
+    if (action === '!dismiss' || action === '!paper') {
+      view = action === '!paper' ? 'paper' : ''
+      save()
+      render()
+      resetScroll()
+    }
     if (action === '!book')
       open(
         'How to play',
-        g.rules +
+        g.rules(state) +
           `<h3>Playing on this device</h3><p>Progress saves after each move. Undo edits until you reveal cards or commit a decision. Use New game to choose another deal or rule set.</p>`,
       )
     if (action === '!log')
@@ -160,11 +154,11 @@ export function mount<S extends Base>(g: Game<S>) {
       const mode = (el('#mode') as HTMLSelectElement).value
       modal.close()
       state = g.initial(n, mode)
+      view = ''
       undo = []
       save()
       render()
-      el('main').scrollTop = 0
-      el('#bottom').scrollTop = 0
+      resetScroll()
     }
     if (action === '!undo' && undo.length) {
       state = undo.pop()!
@@ -172,6 +166,12 @@ export function mount<S extends Base>(g: Game<S>) {
       render()
     }
     if (action.startsWith('?') && g.help) open(...g.help(state, action.slice(1)))
+  }
+  function resetScroll() {
+    el('main').scrollTop = 0
+    el('#bottom').scrollTop = 0
+    folio.scrollTop = 0
+    ;(folio.hidden ? el('#bottom') : folio).focus({ preventScroll: true })
   }
   document.addEventListener('click', (e) => {
     const target = (e.target as HTMLElement).closest<HTMLButtonElement>('button[data-a]')
@@ -189,19 +189,13 @@ export function mount<S extends Base>(g: Game<S>) {
     const commit = state.lock !== next.lock || !!next.result
     if (commit) undo = []
     else undo = [...undo.slice(-19), state]
-    const before = state
     state = next
+    if (a.startsWith('cue:')) view = 'scene'
+    if (a === 'settle') view = 'paper'
     save()
-    render(commit ? a : '')
-    const scene = commit ? g.reveal?.(before, next, a) : ''
-    if (commit) {
-      el('main').scrollTop = 0
-      el('#bottom').scrollTop = 0
-    }
-    if (scene) {
-      const cues = [...scene.matchAll(/--at:([\d.]+)s/g)].map((m) => Number(m[1]))
-      shown = Math.max(0.4, ...cues.map((t) => t + 0.3))
-      stage(scene)
+    render()
+    if (commit || a.startsWith('script:')) {
+      resetScroll()
     } else if (e.detail === 0) {
       const match = Array.from(document.querySelectorAll<HTMLButtonElement>('button[data-a]')).find(
         (b) => b.dataset.a === a,
@@ -215,11 +209,13 @@ export function mount<S extends Base>(g: Game<S>) {
     const data = JSON.parse(localStorage.getItem(key) || 'null')
     if (data && data.state && data.state.mode in g.modes) {
       state = data.state
+      view = data.view || ''
       undo = data.undo || []
     }
     render()
   } catch {
     state = g.initial(fresh(), Object.keys(g.modes)[0]!)
+    view = ''
     undo = []
     render()
     say('Could not resume the saved deal.')

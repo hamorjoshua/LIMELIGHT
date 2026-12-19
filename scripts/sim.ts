@@ -1,7 +1,7 @@
 // Plays many seeded seasons with one heuristic player and reports how each rule set behaves.
 // The player has a few strategy settings. `--search` tries every combination on each mode
 // and reports the best, so each rule set is judged by the strongest player it allows.
-//   node scripts/sim.ts [--count n] [--search] [--modes standard,rep] [--trace seed]
+//   node scripts/sim.ts [--count n] [--search] [--modes standard,rep] [--trace seed] [--direction lead|support|none]
 import { parseArgs } from 'node:util'
 import {
   initial,
@@ -18,10 +18,13 @@ import {
   acclaim,
   guestRole,
   isRep,
+  preview,
+  type Cue,
   type State,
 } from '../src/engine/index.ts'
 
 export type Policy = {
+  direction?: Cue // omit to replay the original undirected policy
   festival: [number, number, number] // Lantern, Lyric, Crown: when the festival run may open
   slack: number // keep an early run while its fee exceeds its takings by at most this much
   reserve: number // cash kept back after any hire before week 9
@@ -69,12 +72,7 @@ export function player(P: Policy) {
           if (a === b || !rating(a, p.lead) || !rating(b, p.support)) continue
           for (const c of pool) {
             if (c === a || c === b || !(crewOf[c] === p.crew || crewOf[c] === '*')) continue
-            const stars = [a, b, c].filter((k) => s.stars.includes(k)).length
-            const appeal =
-              rating(a, p.lead) +
-              rating(b, p.support) +
-              Number(actors[a]![3] === actors[b]![3]) +
-              stars
+            const { appeal } = preview({ ...s, script: i, cast: [a, b, c] })!
             if (appeal < p.target) continue
             const guest = s.week >= 10 ? pickGuest(s, [a, b, c]) : ''
             if (s.week >= 10 && !guest) continue
@@ -91,6 +89,12 @@ export function player(P: Policy) {
         review({ id: y.script, appeal: y.appeal }) - review({ id: x.script, appeal: x.appeal }),
     )
   }
+  function perform(s: State) {
+    if (P.direction && s.script >= 0) {
+      step(s, 'raise')
+      step(s, 'cue:' + P.direction)
+    } else step(s, 'settle')
+  }
   function cast(s: State) {
     if (s.cash >= 2)
       for (const o of options(s)) {
@@ -99,7 +103,8 @@ export function player(P: Policy) {
         for (const k of o.cast) step(trial, 'pick:' + k)
         if (o.guest) step(trial, 'guest:' + o.guest)
         const test = structuredClone(trial)
-        step(test, 'settle')
+        if (P.direction && test.week >= 10 && test.runs.some((r) => !r.sold)) continue
+        perform(test)
         if (test.result && !test.won) continue // never open into bankruptcy
         Object.assign(s, trial)
         return
@@ -153,7 +158,7 @@ export function player(P: Policy) {
       step(s, 'call')
       cast(s)
       if (until?.(s)) break
-      step(s, 'settle')
+      perform(s)
       lit += s.runs.length
       if (!s.result) prepare(s)
     }
@@ -229,19 +234,25 @@ if (import.meta.main) {
       search: { type: 'boolean', default: false },
       modes: { type: 'string', default: 'standard,rep' },
       trace: { type: 'string' },
+      direction: { type: 'string', default: 'none' },
     },
   })
+  const cue = values.direction
+  if (cue !== 'none' && cue !== 'lead' && cue !== 'support')
+    throw new Error('Use --direction lead, support or none.')
+  const direction = cue === 'none' ? undefined : cue
   const modes = values.modes.split(',')
   if (values.trace) {
-    const { s } = player(DEFAULT)(Number(values.trace), modes[0]!)
+    const { s } = player({ ...DEFAULT, direction })(Number(values.trace), modes[0]!)
     console.log(s.log.join('\n') + '\n' + s.result)
   } else
     for (const mode of modes) {
-      let P = DEFAULT
+      let P: Policy = { ...DEFAULT, direction }
       if (values.search) {
         // Tune on seeds 10,000+ and report on fresh seeds, so the result is not overfitted.
         let best = -1
         for (const p of grid()) {
+          p.direction = direction
           const w = measure(p, mode, 300, 10000).wins
           if (w > best) [best, P] = [w, p]
         }

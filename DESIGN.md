@@ -2,13 +2,13 @@
 
 *Build a theater company. Survive your own success.*
 
-**Design revision 0.2 · 18 December 2026**
+**Illustrated edition · Revision 0.3**
 
 Solo · Portrait iPhone · 12 weekly turns · Target 15–25 minutes
 
 You close a play and its cast returns to the discard. If both stars appear before the director, the audition ends without him. Would you pay £5 for a touring manager to guarantee the next opening?
 
-**Start here.** Play the [original season](#a-season-you-can-replay) to learn the company. Try [the Crown replacement](#the-crown-replacement) to see how a production can change during the festival. Both use the same rules. [One star in rehearsal](#one-star-in-rehearsal) is a separate experiment.
+**Start here.** The app opens in [Repertory](#repertory). Try [directing the first scene](#directing-an-opening). The following paper rules describe Standard. Play the [original season](#a-season-you-can-replay) to learn the company. Try [the Crown replacement](#the-crown-replacement) to see how a production can change during the festival. Both use the same rules. [One star in rehearsal](#one-star-in-rehearsal) is a separate experiment.
 
 [Setup](#the-company) · [Weekly turn](#one-week) · [Shuffle trials](#shuffle-trials)
 
@@ -235,7 +235,7 @@ In week 7, Ada waits in rehearsal, T arrives first and Eve is the first card of 
 
 ## Repertory
 
-**Prototype rule set, the default for a new game in the app.** Standard and One star in rehearsal stay unchanged, and every replay above still uses them. Repertory addresses two problems. Nothing before week 10 counted, and the company barely grew.
+**Default rule set for a new game in the app.** Standard and One star in rehearsal stay unchanged, and every replay above still uses them. Repertory addresses two problems. Nothing before week 10 counted, and the company barely grew.
 
 Change | Rule
 --- | ---
@@ -252,7 +252,9 @@ under 115 | A respectable season
 130–144 | The critics' darling
 145+ | A legend of the stage
 
-### How it was balanced
+### How the original Repertory season was balanced
+
+These measurements predate the directing rewards. Run the simulator without `--direction` to use those rules.
 
 `npm run sim` plays seeded seasons with one heuristic player. The player has five strategy settings: when each house's festival run may open, how long to keep a run whose fees exceed its takings, the cash kept back after hiring, when to sign actors, and whether to buy extra hires. The search tunes those settings separately for each rule set on seeds 10,000–10,299, then reports seeds 0–2,999. The comparison is between rules, not between players. A human who plans like the replays above can do better than this player.
 
@@ -272,9 +274,49 @@ Keep runs for notices | 61.1% | 119 | 126 | 20.6
 Buy extra hires | 62.6% | 113 | 121 | 18.8
 Both | 57.1% | 117 | 127 | 20.0
 
-**Open questions.** Dark weeks still occur because each house has only two scripts. In the traced seed 0 win, all three houses are dark in week 7. Scripts offered at the agency would be the next lever. The seven new hires use a mask and their initial until portraits are drawn. The Python replay tests cover Standard and One star only.
+### Directing an opening
+
+The weekly payoff starts at the first audition. The player sees why a cast works, directs the last exchange, and gets a review that remembers the people involved. All six plays have two written endings and a shared-school moment for each ending. Dialogue, illustrations, reaction and review are still pages. Nothing advances on a timer.
+
+1. **Cast.** Suggest cast looks only at the visible hand and rehearsal. It proposes a high-appeal cast while leaving an eligible festival guest free. Adjust the bill before committing.
+2. **Raise the curtain.** This locks the cast and guest. The player can leave and resume here. No additional card is drawn. The proposed appeal, sellout and promotion are fixed.
+3. **Cue a performer.** Read both offers. Choose one to settle exactly once. Standard and One star use the original ledger regardless of direction. Repertory applies the following rewards.
+4. **Read the Gazette.** Each completed night goes in the season scrapbook. Continuing performances get a shorter dispatch. Festival guests get individual appearances. A failed festival check ends the game before settlement.
+
+Choice | Repertory reward
+--- | ---
+Newly promoted lead, with a future week and another unused script for that lead discipline | A named notice adds 1 appeal automatically to that actor’s next opening as lead in the same discipline. The bonus enters the normal sellout, review and word-of-mouth calculations. It can be spent only once.
+Any other lead | A personal notice adds 1 season point, or 2 on a sellout, outside the festival multiplier.
+Support | The collection adds £1 to tonight’s settlement. A sold-out bill with a rating of 3 in the supporting role earns £2 instead. The bonus can cover a shortfall, and never changes the run’s weekly income.
+
+**Try deal 0.** With Ada, Rose and the stagehand in *The Honest Thief*, both choices promote Ada and earn a five-star review. Spotlight Ada for a £26 balance and *A Commanding Silence*. Give Rose the room for £28. In the lead-only simulator trace, Ada returns in week 7 with Felix and the director for *A Winter Will*. Her first review takes the new appeal from 8 to 9. The season ends at £12 with 135 points.
+
+**Direction trials.** These are two fixed hiring and opening policies on the same 3,000 deals (0–2,999), without a strategy search. The columns show wins and median score among wins. The first policy is `DEFAULT`. The second starts the Lantern and Lyric festival runs a week earlier and buys additional hires. Cash helps that second policy survive the extra costs. A human can switch cues from week to week.
+
+Policy | Always spotlight the lead | Always choose support
+--- | ---: | ---:
+Default | 2,646 (88.2%) · 135 | 2,155 (71.8%) · 122
+Earlier openings and extra hires | 1,779 (59.3%) · 138 | 2,144 (71.5%) · 126
+
+Run `node scripts/sim.ts --modes rep --direction lead --count 3000` or replace `lead` with `support`. To reproduce both rows from the project root, use Node 22.18 or later.
+
+```sh
+node --input-type=module <<'JS'
+import { DEFAULT, measure } from './scripts/sim.ts'
+for (const policy of [DEFAULT, { ...DEFAULT, festival: [9, 8, 7], extras: true }]) {
+  for (const direction of ['lead', 'support']) {
+    const { wins, scores } = measure({ ...policy, direction }, 'rep', 3000)
+    console.log(direction, wins, scores[Math.floor((wins - 1) / 2)])
+  }
+}
+JS
+```
+
+The original deck, six scripts, weekly closures and festival constraints still apply. The Python trials cover Standard and One star only.
 
 ## Playing on iPhone
+
+The current app keeps the three house buttons above casting and rehearsal, with compact marquees on phones. Tap a title and select cards in order or use Suggest cast. The following notes include future interaction ideas.
 
 Keep three house marquees above a scrollable audition and two fixed rehearsal spaces. Each marquee shows appeal, run age and **next week's net income**. Tap a script to highlight legal casts. Put the lead in the left slot and show the star they would gain before confirmation. Offer tap-to-place as well as drag.
 

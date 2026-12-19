@@ -33,6 +33,10 @@ function icon(path, width, purpose) {
   precached(path)
 }
 
+for (const sheet of ['agency', 'bills', 'company', 'festival', 'finales', 'scenes', 'theater']) {
+  precached('art/' + sheet + '.webp')
+}
+
 linked('manifest', 'manifest.webmanifest')
 linked('apple-touch-icon', 'apple-touch-icon.png')
 linked('icon', 'icon-192.png')

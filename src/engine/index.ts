@@ -75,7 +75,25 @@ export const scripts = [
   { name: 'A Winter Will', house: 2, lead: 1, support: 1, crew: 'T', target: 8 },
   { name: 'The Velvet Mask', house: 2, lead: 1, support: 0, crew: 'T', target: 8 },
 ]
+export type Cue = 'lead' | 'support'
+export type Direction = {
+  cue: Cue
+  reward: 'notice' | 'ovation' | 'encore' | 'none'
+  amount: number
+  promoted: boolean
+}
+export type Edition = {
+  week: number
+  productions: number[]
+  guest: string
+  cash: number
+  accounts: string
+  points: number
+}
 export type Bill = {
+  direction?: Direction
+  // Script that won the lead's one-use notice, if it was spent here.
+  redeemed?: number
   id: number
   cast: string
   start: number
@@ -97,6 +115,7 @@ export function initial(seed: number, mode = 'standard') {
     used: [] as number[],
     runs: [] as Bill[],
     history: [] as Bill[],
+    editions: [] as Edition[],
     nights: [] as number[][],
     guests: '',
     agency: 'TIJVW',
@@ -138,7 +157,8 @@ export const review = (b: Pick<Bill, 'id' | 'appeal'>) =>
   Math.max(1, Math.min(5, b.appeal - scripts[b.id]!.target + 3))
 export const notices = ['', 'Panned', 'Mixed notices', 'Warm notices', 'Raves', 'A triumph']
 const sum = (v: number[]) => v.reduce((a, b) => a + b, 0)
-export const acclaim = (s: State) => (isRep(s) ? sum(s.weekly ?? []) : sum((s.nights ?? []).flat()))
+export const acclaim = (s: State) =>
+  isRep(s) ? (s.result && !s.won ? 0 : sum(s.weekly ?? [])) : sum((s.nights ?? []).flat())
 export function verdict(total: number, mode = 'standard') {
   if (mode === 'rep') {
     if (total >= 145) return 'A legend of the stage'
@@ -161,18 +181,53 @@ export function fits(s: State, id: string, slot: number) {
     ? crewOf[id] === p.crew || crewOf[id] === '*'
     : Number(actors[id]?.[slot === 0 ? p.lead : p.support] || 0) > 0
 }
+export const specialNotices = ['Perfect Timing', 'A Commanding Silence', 'A Voice in the Dark']
+
+/** Read the immutable history instead of maintaining a second inventory of clippings. */
+export function clipping(s: State, actor: string, role: number) {
+  return (s.history ?? []).find(
+    (b) =>
+      b.direction?.reward === 'notice' &&
+      b.cast[0] === actor &&
+      scripts[b.id]!.lead === role &&
+      !s.history.some((later) => later.redeemed === b.id),
+  )
+}
+
+/** Both the cue card and the actual settlement use this offer. */
+export function direction(s: State, bill: Bill, cue: Cue): Direction {
+  const p = scripts[bill.id]!
+  const promoted = bill.sold && !s.stars.includes(bill.cast[0]!)
+  if (!isRep(s)) return { cue, promoted, reward: 'none', amount: 0 }
+  if (cue === 'support') {
+    const skill = actors[bill.cast[1]!]![p.support]
+    return { cue, promoted, reward: 'encore', amount: bill.sold && skill === 3 ? 2 : 1 }
+  }
+  const repeat =
+    promoted &&
+    s.week < 12 &&
+    scripts.some((other, i) => i !== bill.id && !s.used.includes(i) && other.lead === p.lead)
+  // A breakthrough can only pay off if the actor can lead another matching script.
+  return repeat
+    ? { cue, promoted, reward: 'notice', amount: 1 }
+    : { cue, promoted, reward: 'ovation', amount: bill.sold ? 2 : 1 }
+}
+
 export function preview(s: State): Bill | null {
   const p = scripts[s.script]
   if (!p || s.cast.some((id, i) => !fits(s, id, i)) || new Set(s.cast).size !== 3) return null
   const a = actors[s.cast[0]!]!,
     b = actors[s.cast[1]!]!
   const stars = s.cast.filter((k) => s.stars.includes(k)).length
-  const appeal = Number(a[p.lead]) + Number(b[p.support]) + Number(a[3] === b[3]) + stars
+  const previous = clipping(s, s.cast[0]!, p.lead)
+  const appeal =
+    Number(a[p.lead]) + Number(b[p.support]) + Number(a[3] === b[3]) + stars + Number(!!previous)
   const sold = appeal >= p.target
   // Repertory: raves bring word of mouth.
   const buzz = isRep(s) ? REP.buzz * Math.max(0, review({ id: s.script, appeal }) - 3) : 0
   return {
     id: s.script,
+    ...(previous && { redeemed: previous.id }),
     cast: s.cast.join(''),
     start: s.week,
     appeal,
@@ -180,6 +235,27 @@ export function preview(s: State): Bill | null {
     income: 2 + 2 * Number(sold) + stars + buzz,
   }
 }
+// Work only with the visible audition. Leave a selected festival guest out of every proposal.
+export function bestCast(s: State, id: number): Bill | undefined {
+  const p = scripts[id]
+  if (!p || runAt(s, p.house) || s.used.includes(id)) return
+  const trial = { ...s, script: id }
+  const pool = [...s.available].filter((k) => k !== s.guest)
+  const crew = pool.find((k) => fits(trial, k, 2))
+  if (!crew) return
+  let best: Bill | undefined
+  for (const a of pool)
+    for (const b of pool) {
+      trial.cast = [a, b, crew]
+      const bill = preview(trial)
+      if (!bill) continue
+      if (s.week >= 10 && !s.guest && !pool.some((k) => eligible(s, k) && !bill.cast.includes(k)))
+        continue
+      if (!best || bill.appeal > best.appeal) best = bill
+    }
+  return best
+}
+
 export function balance(s: State, bill: Bill | null) {
   const shows = bill ? [...s.runs, bill] : s.runs
   const gross = shows.reduce((v, b) => v + b.income, 0)
@@ -210,14 +286,20 @@ function audition(s: State) {
   s.phase = 'cast'
   s.lock++
 }
-function settle(s: State) {
+function settle(s: State, cue?: Cue) {
   const bill = preview(s)
   check(s.script === -1 || bill, 'Fill all three roles or clear this production.')
   check(!bill || s.cash >= 2, 'Opening costs £2 before receipts.')
+  // Saves from before the scrapbook may have running shows but no playbill.
+  s.history ??= [...s.runs]
   const { gross, cost, net } = balance(s, bill)
+  if (bill && cue) bill.direction = direction(s, bill, cue)
+  const bonus = bill?.direction
+  const encore = bonus?.reward === 'encore' ? bonus.amount : 0
+  const ovation = bonus?.reward === 'ovation' ? bonus.amount : 0
   if (bill) {
     s.runs.push(bill)
-    s.history = [...(s.history ?? []), bill]
+    s.history.push(bill)
     s.used.push(bill.id)
     for (const c of bill.cast) s.available = s.available.replace(c, '')
     if (bill.sold && !s.stars.includes(bill.cast[0]!)) s.stars += bill.cast[0]
@@ -241,13 +323,40 @@ function settle(s: State) {
     s.available = s.available.replace(s.guest, '')
     s.nights = [...(s.nights ?? []), houses.map((_, i) => review(runAt(s, i)!))]
   }
-  if (isRep(s))
-    s.weekly = [...s.weekly, sum(s.runs.map(review)) * (s.week >= 10 ? REP.festival : 1)]
-  s.cash += net
+  const reviews = sum(s.runs.map(review))
+  const points = isRep(s)
+    ? reviews * (s.week >= 10 ? REP.festival : 1) + ovation
+    : s.week >= 10
+      ? reviews
+      : 0
+  if (isRep(s)) s.weekly = [...s.weekly, points]
+  s.cash += net + encore
   s.last = `Receipts £${gross} · Extensions £${cost} · Overhead £5${bill ? ' · Opening £2' : ''}`
+  if (encore) s.last += ` · ${bill?.sold ? 'Encore' : 'Collection'} +£${encore}`
+  s.editions = [
+    ...(s.editions ?? []),
+    {
+      week: s.week,
+      productions: s.runs.map((b) => b.id),
+      guest: s.guest,
+      cash: s.cash,
+      accounts: s.last,
+      points,
+    },
+  ]
   s.log.push(
     `Week ${s.week} · ${bill ? scripts[bill.id]!.name + ' opened at ' + bill.appeal + ' appeal' : 'No premiere'}${s.guest ? ' · Guest ' + names[s.guest] : ''}. ${s.last}. Balance £${s.cash}.`,
   )
+  if (bill && bonus) {
+    const focus = names[bill.cast[bonus.cue === 'lead' ? 0 : 1]!]
+    const reward =
+      bonus.reward === 'notice'
+        ? specialNotices[scripts[bill.id]!.lead]
+        : ovation
+          ? '+' + ovation + ' critics’ stars'
+          : ''
+    s.log.push(`Spotlight · ${focus}${reward ? ' · ' + reward : ''}.`)
+  }
   s.held = ''
   s.script = -1
   s.cast = ['', '', '']
@@ -264,7 +373,8 @@ export function step(s: State, action: string) {
   const [verb, arg = ''] = action.split(':'),
     i = Number(arg)
   if (s.phase === 'close') {
-    if (verb === 'close' && s.runs.some((b) => b.id === i)) return toggle(s.close, arg, 3)
+    if (verb === 'close' && String(i) === arg && s.runs.some((b) => b.id === i))
+      return toggle(s.close, arg, 3)
     if (verb === 'call') return audition(s)
   } else if (s.phase === 'cast') {
     if (verb === 'script') {
@@ -282,9 +392,16 @@ export function step(s: State, action: string) {
       s.slot = i
       return
     }
+    if (verb === 'suggest') {
+      const bill = bestCast(s, s.script)
+      check(bill, 'No complete cast is available.')
+      s.cast = [...bill.cast]
+      s.slot = 0
+      return
+    }
     if (verb === 'pick') {
       check(
-        fits(s, arg, s.slot) && !s.cast.includes(arg) && s.guest !== arg,
+        arg.length === 1 && fits(s, arg, s.slot) && !s.cast.includes(arg) && s.guest !== arg,
         'That role needs another card.',
       )
       s.cast[s.slot] = arg
@@ -298,20 +415,41 @@ export function step(s: State, action: string) {
     }
     if (verb === 'guest') {
       check(
-        arg && s.available.includes(arg) && eligible(s, arg) && !s.cast.includes(arg),
+        arg.length === 1 && s.available.includes(arg) && eligible(s, arg) && !s.cast.includes(arg),
         'Choose an unused eligible guest.',
       )
       s.guest = s.guest === arg ? '' : arg
       return
     }
+    if (verb === 'raise') {
+      const bill = preview(s)
+      check(bill && s.cash >= 2, 'Choose a complete cast and pay £2 to open.')
+      if (s.week >= 10) {
+        check(
+          s.runs.length === 2 && s.runs.every((b) => b.sold) && bill.sold,
+          'Three sellouts required.',
+        )
+        check(
+          s.available.includes(s.guest) && eligible(s, s.guest) && !s.cast.includes(s.guest),
+          'Choose a guest.',
+        )
+      }
+      s.phase = 'direct'
+      s.lock++
+      return
+    }
+    // Passing and the original, undirected replay / simulation controls.
     if (verb === 'settle') return settle(s)
+  } else if (s.phase === 'direct') {
+    check(verb === 'cue' && (arg === 'lead' || arg === 'support'), 'Choose a direction.')
+    return settle(s, arg)
   } else if (s.phase === 'prepare') {
     if (verb === 'hire') {
       check(market(s).includes(arg) && s.cash >= fees[arg]!, 'Unaffordable hire.')
       s.hire = s.hire === arg ? '' : arg
       return
     }
-    if (verb === 'hold' && arg && s.available.includes(arg)) {
+    if (verb === 'hold' && arg.length === 1 && s.available.includes(arg)) {
       const keep = [...s.reserve]
       toggle(keep, arg, 2)
       check(

@@ -2,190 +2,310 @@ import {
   actors,
   acclaim,
   balance,
-  guestRole,
+  direction,
   houses,
   names,
-  notices,
   preview,
   rent,
   review,
   roles,
-  runAt,
   scripts,
   verdict,
   isRep,
-  REP,
+  specialNotices,
   type Bill,
+  type Cue,
+  type Direction,
+  type Edition,
   type State,
 } from '../engine/index.ts'
-import { money } from './session.ts'
+import { btn, go, money, sign } from './session.ts'
 import { poster, portrait } from './art.ts'
+import { plays, type Line } from './plays.ts'
 
-/** A portrait from the company sheet. */
 export const face = (id: string) => `<i class="face" ${portrait(id)} aria-hidden="true"></i>`
-export const stars = (n: number, of = 5) =>
-  `<span class="review" role="img" aria-label="${n} of ${of} stars">${'★'.repeat(n)}<span>${'★'.repeat(of - n)}</span></span>`
+export const stars = (n: number) =>
+  `<span class="review" role="img" aria-label="${n} of 5 stars">${'★'.repeat(n)}<span>${'★'.repeat(5 - n)}</span></span>`
 
-/** Every element of a scene carries the second at which it enters. */
-function clock() {
-  let t = 0.15
-  const at = (dt = 0) => {
-    const now = t
-    t += dt
-    return `style="--at:${now.toFixed(2)}s"`
-  }
-  return {
-    at,
-    wait: (dt: number) => (t += dt),
-    get now() {
-      return t
-    },
-  }
+const illos = [
+  'Ada holds up a string of pearls as Rose feels for her necklace.',
+  'Pearls above an open jewellery box',
+  'Four doors and a flying hat',
+  'A steamer under a full moon',
+  'Swallows around a bell at dawn',
+  'A letter sealed with red wax',
+  'A mask at the ball',
+  'The audience applauds',
+  'Rose draws a chair up to the table for Ada.',
+  'Ada and Rose hold up identical watches.',
+  'One pearl on the parquet',
+  'A visiting card and a pocket watch',
+  'A very wet terrier',
+  'Hands reaching out of four doors',
+  'Flowers embroidered on the lining of a coat',
+  'A suitcase and a bowler hat over a splash',
+  'A rider passes through the gates',
+  'The keeper’s chain',
+  'Hands fold a letter',
+  'A key beside the burning letter',
+  'Dancers silhouetted above a discarded mask',
+  'A wedding ring on a white glove',
+  'A ghost light on the empty stage',
+  'The festival queue under a golden marquee',
+]
+function still(i: number) {
+  const sheet = ['scenes', 'finales', 'festival'][Math.floor(i / 8)]
+  return `<div class="still ${sheet}" role="img" aria-label="${illos[i]}" style="--sx:${(i % 2) * 100}%;--sy:${(Math.floor((i % 8) / 2) * 100) / 3}%"></div>`
 }
-type Clock = ReturnType<typeof clock>
-
-function opening(c: Clock, s: State, bill: Bill) {
-  const p = scripts[bill.id]!
-  const [lead, support, crew] = [...bill.cast] as [string, string, string]
-  const a = actors[lead]!,
-    b = actors[support]!
-  const famous = [...bill.cast].filter((k) => s.stars.includes(k))
-  const parts: [string, number][] = [
-    [`${names[lead]} · ${roles[p.lead]} lead`, Number(a[p.lead])],
-    [`${names[support]} · ${roles[p.support]} support`, Number(b[p.support])],
-  ]
-  if (a[3] === b[3]) parts.push([`Both trained ${a[3]} school`, 1])
-  if (famous.length)
-    parts.push([famous.map((k) => '★ ' + names[k]).join(', ') + ' on the bill', famous.length])
-  const cells = Math.max(p.target, bill.appeal)
-  let out = `<header class="cue" ${c.at(0.35)}><small>${houses[p.house]} · Opening night · Week ${bill.start}</small><h2 id="show-title">${p.name}</h2></header>
-  <div class="cast">${poster(bill.id)}${[lead, support, crew].map((k, i) => `<figure class="cue" ${c.at(0.18)}>${face(k)}<figcaption>${names[k]}<small>${['Lead', 'Support', 'Crew'][i]}</small></figcaption></figure>`).join('')}</div>`
-  c.wait(0.2)
-  let lit = 0
-  const pips: string[] = []
-  const lines = parts
-    .map(([label, n]) => {
-      const line = `<li class="cue" ${c.at(0)}><span>${label}</span><b>+${n}</b></li>`
-      for (let j = 0; j < n; j++, lit++)
-        pips.push(`<i class="pip on${lit >= p.target ? ' encore' : ''}" ${c.at(0.09)}></i>`)
-      c.wait(0.32)
-      return line
+// Each plate has a lead and a supporting ending. The first is specific to Ada and Rose.
+function illustration(b: Bill, ending = false) {
+  const plate = b.id === 0 && b.cast.startsWith('AR') ? 0 : b.id + 1
+  return ending ? 8 + plate * 2 + Number(b.direction?.cue === 'support') : plate
+}
+const scriptText = (b: Bill, text: string) =>
+  text.replaceAll('~', names[b.cast[0]!]!).replaceAll('^', names[b.cast[1]!]!)
+const lines = (b: Bill, exchanges: Line[]) =>
+  exchanges
+    .map(([i, words]) => {
+      const who = b.cast[i]!
+      return `<div class="speech">${face(who)}<div><small>${names[who]}</small>“${words}”</div></div>`
     })
     .join('')
-  for (; lit < cells; lit++) pips.push('<i class="pip"></i>')
-  const mark = `<b class="mark" style="--target:${p.target};--cells:${cells}">Sellout ${p.target}</b>`
-  out += `<ul class="tally">${lines}</ul><div class="meter" role="img" aria-label="Appeal ${bill.appeal} of ${p.target}">${pips.join('')}${mark}</div>`
-  const score = review(bill)
-  out += `<div class="verdict"><strong class="stamp ${bill.sold ? '' : 'flat'}" ${c.at(0.5)}>${bill.sold ? 'Sold out' : 'Half house'}</strong>
-  <p class="cue" ${c.at(0.3)}>${stars(score)}<span>${notices[score]}</span></p></div>`
-  const buzz = isRep(s) ? REP.buzz * Math.max(0, score - 3) : 0
-  if (buzz)
-    out += `<p class="cue buzz" ${c.at(0.3)}>Word of mouth · +${money(buzz)} a week while it runs</p>`
-  if (bill.sold && !s.stars.includes(lead))
-    out += `<p class="promote cue" ${c.at(0.5)}>${face(lead)}<span><b>★ ${names[lead]} is a star</b> Billed as a star from their next production. Now counts toward the two-star audition limit.</span></p>`
-  return out
+
+function reward(b: Bill, d: Direction) {
+  const role = scripts[b.id]!.lead
+  if (d.reward === 'notice')
+    return `<b>${specialNotices[role]}</b> +1 appeal next time ${names[b.cast[0]!]} leads in ${roles[role]}.`
+  if (d.reward === 'ovation')
+    return `<b>${b.sold ? 'Critics’ pick' : 'Personal notice'}</b> +${d.amount} to the season score tonight.`
+  if (d.reward === 'encore')
+    return `<b>${b.sold ? 'Encore' : 'Collection'}</b> +£${d.amount} tonight only.`
+  return ''
 }
 
-const SEATS = 10
-function night(c: Clock, s: State, after: State, title: boolean) {
-  const festival = s.week >= 10
-  const n = s.week - 9
-  const failed = festival && !!after.result && !after.won && !after.nights?.[n - 1]
-  const lit = houses.filter((_, i) => runAt(after, i)).length
-  const name = failed
-    ? 'The festival falters'
-    : festival
-      ? ['Opening gala', 'Second night', 'Closing night'][n - 1]
-      : lit
-        ? 'Curtain up'
-        : 'A dark night'
-  let out = `<header class="cue" ${c.at(0.4)}><small>${festival ? `Festival · Night ${n} of 3` : `Week ${s.week} · Tonight`}</small><h2 ${title ? 'id="show-title"' : ''}>${name}</h2></header><div class="houses">`
-  out += houses
-    .map((h, i) => {
-      const b = runAt(after, i)
-      if (!b)
-        return `<div class="house-night dark cue" ${c.at(0.3)}><span class="empty">✦</span><small>${h}</small><b>Dark</b><em>No show</em></div>`
-      const age = s.week - b.start + 1
-      const net = b.income - rent(age)
-      const filled = b.sold
-        ? SEATS
-        : Math.max(1, Math.round((SEATS * b.appeal) / scripts[b.id]!.target))
-      const curtain = c.at(0.25)
-      const seats = Array.from(
-        { length: SEATS },
-        (_, j) => `<i class="${j < filled ? 'on' : ''}" ${j < filled ? c.at(0.05) : ''}></i>`,
-      ).join('')
-      const cheer = !b.sold ? 'Thin house' : review(b) >= 4 ? 'Standing ovation' : 'Full house'
-      return `<div class="house-night playing cue" ${curtain}><span class="curtain-drop" ${curtain}></span>${poster(b.id)}<small>${h} · ${age === 1 ? 'Premiere' : 'Week ' + age}</small><b>${scripts[b.id]!.name}</b><span class="seats" role="img" aria-label="${filled} of ${SEATS} rows filled">${seats}</span><em class="cue" ${c.at(0.15)}>${cheer}</em>${stars(review(b))}<span class="take cue ${net < 0 ? 'bad' : ''}" ${c.at(0.2)}>${net < 0 ? '' : '+'}${money(net)}${net < 0 ? ' · fees exceed takings' : ''}</span></div>`
+function cueCard(s: State, b: Bill, cue: Cue) {
+  const p = scripts[b.id]!
+  const id = b.cast[cue === 'lead' ? 0 : 1]!
+  const role = p[cue]
+  const offer = direction(s, b, cue)
+  const unsafe = s.cash + balance(s, b).net + (offer.reward === 'encore' ? offer.amount : 0) < 0
+  return btn(
+    'cue:' + cue,
+    `
+    <span class="player">${face(id)}<span><small>${cue === 'lead' ? 'Lead' : 'Support'} · ${roles[role]} ${actors[id]![role]}${s.stars.includes(id) ? ' ★' : ''}</small>
+    <strong>${cue === 'lead' ? 'Spotlight ' + names[id] : 'Give ' + names[id] + ' the room'}</strong></span><span class="arrow">›</span></span>
+    <span class="prompt">${plays[b.id]![cue].prompt}</span>
+    ${isRep(s) ? `<span class="prize">${reward(b, offer)}</span>` : ''}
+    ${unsafe ? '<span class="bad">This choice ends the season in debt.</span>' : ''}`,
+    'cue-card',
+  )
+}
+
+function finalBeat(b: Bill) {
+  const beat = plays[b.id]![b.direction!.cue]
+  const school = actors[b.cast[0]!]![3]
+  const match = school === actors[b.cast[1]!]![3]
+  return `${lines(b, beat.lines)}<p class="aside">${scriptText(b, beat.business)}</p>
+    ${match ? `<div class="chemistry"><small>✦ Chemistry · ${school} school</small>${scriptText(b, beat.chemistry)}</div>` : ''}`
+}
+
+function response(b: Bill) {
+  const lead = b.direction!.cue === 'lead'
+  const bow = !b.sold
+    ? ''
+    : !lead
+      ? ' They call for ^ again. ~ steps aside and applauds with them.'
+      : b.direction!.promoted
+        ? ' ^ takes ~ by the hand. This time the bow belongs to ~.'
+        : ''
+  const crowd = [
+    '',
+    'The last line is lost under the sound of coats being gathered.',
+    'A few hands clap in the stalls. Up in the circle, an empty seat folds shut.',
+    'A full house stays for the bows. A programme flutters down from the gallery.',
+    'The applause brings them back twice. A bouquet lands at the feet of ' +
+      (lead ? '~' : '^') +
+      '.',
+    (lead ? 'One breath of silence.' : 'The gallery starts it.') +
+      ` Then the whole ${houses[scripts[b.id]!.house]} rises as one.`,
+  ]
+  return scriptText(b, crowd[review(b)]! + bow)
+}
+
+function stagePage(s: State, b: Bill, outcome: boolean) {
+  const p = scripts[b.id]!
+  const play = plays[b.id]!
+  const right = outcome
+    ? `<small class="kicker">Curtain call</small><h3>${['', 'A cold house', 'Polite applause', 'A full house', 'Two bows', 'A standing ovation'][review(b)]}</h3>
+      ${b.sold ? still(7) : poster(b.id)}<p class="reaction">${response(b)}</p>
+      ${go('!paper', 'Read the Gazette →')}`
+    : `<small class="kicker">Your direction</small><h3>Who takes the scene?</h3>
+       ${cueCard(s, b, 'lead')}${cueCard(s, b, 'support')}
+       <p class="hint">${isRep(s) ? 'Your cue decides the ending and its reward.' : 'Your cue changes the scene and its review. Classic finances and scores stay fixed.'}</p>`
+  return `<div class="spread">
+    <div class="script-page">
+      <small class="folio-tag">${houses[p.house]} · Week ${b.start} · ${outcome ? 'Final scene' : 'Opening night'}</small>
+      <h2>${p.name}</h2>
+      ${still(illustration(b, outcome))}
+      ${outcome ? finalBeat(b) : `<p class="aside">${play.setting}</p>${lines(b, play.lines)}<p class="aside">${scriptText(b, play.pause)}</p>`}
+    </div>
+    <div class="desk ${outcome ? 'bows' : ''}">${right}</div></div>`
+}
+
+function headline(b: Bill) {
+  const player = names[b.cast[b.direction?.cue === 'lead' ? 0 : 1]!]
+  const house = houses[scripts[b.id]!.house]
+  if (!b.sold) return `An uneven night at the ${house}`
+  if (b.direction?.promoted && b.direction.cue === 'lead') return `A star is born at the ${house}`
+  return review(b) >= 4 ? `${player} steals the show` : `${player} wins over the ${house}`
+}
+
+function reviewColumn(b: Bill) {
+  const d = b.direction!
+  const beat = plays[b.id]![d.cue]
+  const quote = b.sold
+    ? beat.review
+    : review(b) === 1
+      ? 'A brave choice. The stalls were still puzzling it out on the way to the cloakroom.'
+      : 'There is a fine show hiding in this one. Tonight we caught only glimpses of it.'
+  return `<div class="clipping">
+    <small>First night · ${houses[scripts[b.id]!.house]} · ${scripts[b.id]!.name}</small>
+    <h2>${headline(b)}</h2>
+    <div class="byline">${stars(review(b))} <b>${b.sold ? 'Sold out' : 'Seats available'}</b> · Appeal ${b.appeal} / ${scripts[b.id]!.target}</div>
+    <blockquote>“${scriptText(b, quote)}”</blockquote>
+    <div class="credits">${[...b.cast].map((k, i) => `<div>${face(k)}<small>${['Lead', 'Support', 'Crew'][i]}</small>${names[k]}</div>`).join('')}</div>
+    ${d.promoted ? `<p class="promotion">★ ${names[b.cast[0]!]} becomes a star. Future auditions count this card toward the two-star limit.</p>` : ''}
+    ${d.reward !== 'none' ? `<p class="award">${reward(b, d)}</p>` : ''}
+    ${b.redeemed === undefined ? '' : `<p class="award">“Remember ${names[b.cast[0]!]} in <em>${scripts[b.redeemed]!.name}</em>? So did the box office.” +1 appeal tonight.</p>`}
+    </div>`
+}
+
+const festival = [
+  [
+    'The opening gala',
+    'steps out to deliver a prison letter. A single glove stands in for the missing prisoner.',
+  ],
+  [
+    'The midnight concert',
+    'sings the second verse without the piano. The people in the upper circle supply the chords.',
+  ],
+  [
+    'The last word',
+    'plays all three theatre managers arguing over the same bouquet. At the final bow it goes to the stagehands.',
+  ],
+]
+function dispatch(s: State, e: Edition, bills: Bill[]) {
+  const guest = festival[e.week - 10]
+  if (guest && e.guest)
+    return `<section class="guest"><small>Festival · Night ${e.week - 9} · ${isRep(s) ? 'Double notices' : 'Special guest'}</small>
+      <h3>${guest[0]}</h3>${bills.some((b) => b.start === e.week) ? '' : still(e.week === 12 ? 7 : 23)}<div class="solo">${face(e.guest)}<p><b>${names[e.guest]}</b> ${guest[1]}</p></div></section>`
+  if (bills.length === 0)
+    return `<small>Backstage</small><h2>A dark night</h2>${still(22)}<p class="reaction">Only the ghost light burns. The three houses still cost £5 to keep.</p>`
+  // Prefer a new second-night anecdote when a run has just opened.
+  const b = bills.find((bill) => bill.start === e.week - 1) ?? bills[(e.week - 1) % bills.length]!
+  const age = e.week - b.start + 1
+  const beat = plays[b.id]![b.direction?.cue ?? 'lead']
+  const words = !b.sold
+    ? 'There are empty rows, but ~ and ^ play to the last seat.'
+    : age === 2
+      ? beat.return
+      : [
+          'The autograph queue for ~ winds around the corner. ^ has lent out the last pencil.',
+          'At the call of “Beginners!” a dozen people outside the stage door answer along with ~.',
+          'A gallery regular knows every line. ^ leaves a gap for the next one.',
+          'The stage door opens onto a pavement full of flowers for ~ and ^.',
+        ][(b.id + age) % 4]!
+  return `<small>${houses[scripts[b.id]!.house]} · Week ${age} of the run</small>
+     <h2>${scripts[b.id]!.name}</h2>${still(illustration(b))}
+     <p class="reaction">${scriptText(b, words)}</p>`
+}
+function newspaper(s: State, e: Edition, archive = false) {
+  const bills = e.productions.map((id) => s.history.find((b) => b.id === id)!)
+  const premiere = bills.find((b) => b.start === e.week && b.direction)
+  const title = premiere ? reviewColumn(premiere) : dispatch(s, e, bills)
+  const box = houses
+    .map((name, i) => {
+      const b = bills.find((b) => scripts[b.id]!.house === i)
+      if (!b) return `<div class="taking dark"><span>${name}</span>Dark</div>`
+      const net = b.income - rent(e.week - b.start + 1)
+      return `<div class="taking">${poster(b.id)}<span><small>${name}</small>${scripts[b.id]!.name}<br>${stars(review(b))}</span><b class="${net < 0 ? 'bad' : ''}">${sign(net)}</b></div>`
     })
     .join('')
-  out += '</div>'
-  if (failed) return out + `<p class="cue lament" ${c.at(0.4)}>${after.result}</p>`
-  const tonight = isRep(s)
-    ? after.weekly.at(-1)
-    : festival
-      ? after.nights!.at(-1)!.reduce((x, y) => x + y, 0)
-      : undefined
-  const tally =
-    tonight === undefined
-      ? ''
-      : `<p class="tonight cue" ${c.at(0.4)}><span>Notices tonight${isRep(s) && festival ? ` · festival ×${REP.festival}` : ''}</span><b>★ ${tonight}</b><span>Season</span><b>★ ${acclaim(after)}</b></p>`
-  if (!festival) return out + tally
-  out += `<p class="promote cue" ${c.at(0.5)}>${face(s.guest)}<span><b>Special guest · ${names[s.guest]}</b> ${roles[guestRole(s)]} ${actors[s.guest]![guestRole(s)]} · leaves the company with a bow</span></p>`
-  return out + tally
+  return `<div class="edition">
+    <div class="mast">The London Evening Gazette</div>
+    <div class="dateline"><small>Vol. I · No. ${e.week}</small><small>Arts &amp; Entertainments</small><small>One penny</small></div>
+    <div class="columns">
+      <div>${title}</div>
+      <div class="books">
+        ${premiere && e.guest ? dispatch(s, e, bills) : ''}
+        <h3>At the box office</h3>${box}
+        <p>${e.accounts}</p>
+        <div class="takings"><span>Balance <b>${money(e.cash)}</b></span>${isRep(s) || e.week >= 10 ? `<span>Tonight <b>★ ${e.points}</b></span>` : ''}</div>
+        ${archive ? '' : go('!dismiss', s.result ? 'See the season →' : 'Prepare next week →')}
+      </div>
+    </div>
+  </div>`
 }
 
-function office(c: Clock, s: State, bill: Bill | null, after: State) {
-  const { gross, cost } = balance(s, bill)
-  const rows: [string, number][] = [
-    ['Receipts', gross],
-    ['Extensions', -cost],
-    ['Company overhead', -5],
+export function page(s: State, view: string) {
+  if (s.phase === 'direct' && !s.result) return stagePage(s, preview(s)!, false)
+  const e = s.editions?.at(-1)
+  if (!view || e?.week !== s.week) return ''
+  const b = s.history.find((b) => b.start === e.week)
+  if (view === 'scene' && b?.direction) return stagePage(s, b, true)
+  return newspaper(s, e)
+}
+
+export function scrapbook(s: State, topic: string): [string, string] {
+  const editions = s.editions ?? []
+  const selected = editions.find((e) => topic === 'press' + e.week)
+  if (selected) {
+    const b = s.history.find((b) => b.start === selected.week)
+    const replay = b?.direction
+      ? `<div class="reprint"><h3>${scripts[b.id]!.name}</h3>${still(illustration(b))}<p class="aside">${plays[b.id]!.setting}</p>
+      ${lines(b, plays[b.id]!.lines)}<p class="aside">${scriptText(b, plays[b.id]!.pause)}</p>${still(illustration(b, true))}${finalBeat(b)}<p>${response(b)}</p></div>`
+      : ''
+    return [
+      'Week ' + selected.week,
+      btn('?press', '‹ All clippings', 'link') + newspaper(s, selected, true) + replay,
+    ]
+  }
+  return [
+    'Scrapbook',
+    editions.length
+      ? editions
+          .slice()
+          .reverse()
+          .map((e) => {
+            const b = s.history.find((b) => b.start === e.week && b.direction)
+            const title = b
+              ? headline(b)
+              : e.guest
+                ? festival[e.week - 10]![0]
+                : e.productions.length
+                  ? 'From the stalls'
+                  : 'A dark night'
+            return btn(
+              '?press' + e.week,
+              `${b ? poster(b.id) : e.guest ? face(e.guest) : '<i>✦</i>'}<span><small>Week ${e.week} · ${money(e.cash)}</small>${title}</span>›`,
+              'cutting',
+            )
+          })
+          .join('')
+      : '<p>The Gazette will appear here after your first night. Return to any issue to reread the scene and see what your company earned.</p>',
   ]
-  if (bill) rows.push(['Opening costs', -2])
-  const end = s.cash + balance(s, bill).net
-  return `<div class="office cue" ${c.at(0.25)}><small>Box office</small>${rows.map(([k, v]) => `<p class="cue" ${c.at(0.12)}><span>${k}</span><b>${v > 0 ? '+' : ''}${money(v)}</b></p>`).join('')}<p class="total cue ${end < 0 ? 'bad' : ''}" ${c.at(0.3)}><span>Balance</span><b>${money(end)}</b></p></div>${after.result && !after.won && end < 0 ? `<p class="cue lament" ${c.at(0.3)}>${after.result}</p>` : ''}`
-}
-
-/** The season's productions in order, with their critics' stars. */
-export function playbill(s: State) {
-  const bills = s.history ?? []
-  if (!bills.length) return ''
-  return `<ol class="playbill">${bills
-    .map(
-      (b) =>
-        `<li>${poster(b.id)}<span><b>${scripts[b.id]!.name}</b><small>Week ${b.start} · ${houses[scripts[b.id]!.house]} · ${[
-          ...b.cast,
-        ]
-          .slice(0, 2)
-          .map((k) => names[k])
-          .join(' & ')}</small></span>${stars(review(b))}</li>`,
-    )
-    .join('')}</ol>`
 }
 
 export function ending(s: State) {
-  if (!s.won) return playbill(s)
   const total = acclaim(s)
-  return `<p class="tonight"><span>${verdict(total, s.mode)}</span><b>★ ${total}</b><span>Purse</span><b>${money(s.cash)}</b></p>${playbill(s)}`
-}
-
-export function reveal(s: State, after: State, action: string) {
-  if (action !== 'settle') return ''
-  const bill = preview(s)
-  const festival = s.week >= 10
-  const c = clock()
-  let out = ''
-  if (bill) {
-    out += opening(c, s, bill)
-    c.wait(0.3)
-  }
-  out += night(c, s, after, !bill)
-  if (!festival || after.nights?.length === s.week - 9) out += office(c, s, bill, after)
-  if (after.won) {
-    const total = acclaim(after)
-    c.wait(0.4)
-    out += `<section class="curtain cue" ${c.at(0.6)}><small>Curtain call · Deal ${after.rng.seed}</small><h2>${verdict(total, s.mode)}</h2><p>Nine sellouts, three guest stars and ★ ${total} from the critics.</p>${playbill(after)}</section>`
-  }
-  return `<div class="scene${after.won ? ' won' : ''}">${out}</div>`
+  const summary = s.won ? `${still(7)}<h3>${verdict(total, s.mode)} · ★ ${total}</h3>` : ''
+  return (
+    summary +
+    `<div class="playbill">${(s.history ?? [])
+      .map(
+        (b) =>
+          `<div class="taking">${poster(b.id)}<span><small>Week ${b.start} · ${names[b.cast[0]!]} &amp; ${names[b.cast[1]!]}</small>${scripts[b.id]!.name}</span>${stars(review(b))}</div>`,
+      )
+      .join('')}</div>${btn('?press', 'Open scrapbook', 'link')}`
+  )
 }
