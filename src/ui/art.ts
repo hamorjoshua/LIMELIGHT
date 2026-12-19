@@ -1,6 +1,13 @@
-import { houses, runAt, scripts, rent, names, type State } from '../engine/index.ts'
+import { actors, houses, runAt, scripts, rent, names, type State } from '../engine/index.ts'
 import { btn, sign } from './session.ts'
 
+/** Sprite position on the company sheet. Hires without a portrait wear a mask and their initial. */
+export function portrait(id: string) {
+  let i = 'ARKBDEFIJVHPTW'.indexOf(id)
+  const initial = i < 0 ? ` data-initial="${id}"` : ''
+  if (i < 0) i = Number(actors[id]?.[1] || 0) > Number(actors[id]?.[0] || 0) ? 15 : 14
+  return `style="--x:${((i % 4) * 100) / 3}%;--y:${(Math.floor(i / 4) * 100) / 3}%"${initial}`
+}
 const repeat = (n: number, draw: (i: number) => string) =>
   Array.from({ length: n }, (_, i) => draw(i)).join('')
 export const poster = (i: number) =>

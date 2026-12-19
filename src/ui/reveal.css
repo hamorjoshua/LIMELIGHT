@@ -543,3 +543,24 @@ dialog.show::backdrop {
   padding-top: 16px;
   border-top: 1px solid #e8b96440;
 }
+
+/* Hires without a portrait wear a mask and their initial. */
+[data-initial] {
+  position: relative;
+}
+[data-initial]::after {
+  content: attr(data-initial);
+  position: absolute;
+  right: 3%;
+  bottom: 0;
+  font:
+    700 1.05em/1 Display,
+    serif;
+  color: #fff6dd;
+  text-shadow: 0 1px 3px #000;
+}
+.buzz {
+  margin: 6px 0 0;
+  font-size: 0.88rem;
+  color: #ffd27a !important;
+}

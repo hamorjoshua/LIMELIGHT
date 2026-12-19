@@ -13,17 +13,16 @@ import {
   runAt,
   scripts,
   verdict,
+  isRep,
+  REP,
   type Bill,
   type State,
 } from '../engine/index.ts'
 import { money } from './session.ts'
-import { poster } from './art.ts'
+import { poster, portrait } from './art.ts'
 
 /** A portrait from the company sheet. */
-export const face = (id: string) => {
-  const i = 'ARKBDEFIJVHPTW'.indexOf(id)
-  return `<i class="face" style="--x:${((i % 4) * 100) / 3}%;--y:${(Math.floor(i / 4) * 100) / 3}%" aria-hidden="true"></i>`
-}
+export const face = (id: string) => `<i class="face" ${portrait(id)} aria-hidden="true"></i>`
 export const stars = (n: number, of = 5) =>
   `<span class="review" role="img" aria-label="${n} of ${of} stars">${'★'.repeat(n)}<span>${'★'.repeat(of - n)}</span></span>`
 
@@ -79,6 +78,9 @@ function opening(c: Clock, s: State, bill: Bill) {
   const score = review(bill)
   out += `<div class="verdict"><strong class="stamp ${bill.sold ? '' : 'flat'}" ${c.at(0.5)}>${bill.sold ? 'Sold out' : 'Half house'}</strong>
   <p class="cue" ${c.at(0.3)}>${stars(score)}<span>${notices[score]}</span></p></div>`
+  const buzz = isRep(s) ? REP.buzz * Math.max(0, score - 3) : 0
+  if (buzz)
+    out += `<p class="cue buzz" ${c.at(0.3)}>Word of mouth · +${money(buzz)} a week while it runs</p>`
   if (bill.sold && !s.stars.includes(lead))
     out += `<p class="promote cue" ${c.at(0.5)}>${face(lead)}<span><b>★ ${names[lead]} is a star</b> Billed as a star from their next production. Now counts toward the two-star audition limit.</span></p>`
   return out
@@ -119,11 +121,18 @@ function night(c: Clock, s: State, after: State, title: boolean) {
     .join('')
   out += '</div>'
   if (failed) return out + `<p class="cue lament" ${c.at(0.4)}>${after.result}</p>`
-  if (!festival) return out
+  const tonight = isRep(s)
+    ? after.weekly.at(-1)
+    : festival
+      ? after.nights!.at(-1)!.reduce((x, y) => x + y, 0)
+      : undefined
+  const tally =
+    tonight === undefined
+      ? ''
+      : `<p class="tonight cue" ${c.at(0.4)}><span>Notices tonight${isRep(s) && festival ? ` · festival ×${REP.festival}` : ''}</span><b>★ ${tonight}</b><span>Season</span><b>★ ${acclaim(after)}</b></p>`
+  if (!festival) return out + tally
   out += `<p class="promote cue" ${c.at(0.5)}>${face(s.guest)}<span><b>Special guest · ${names[s.guest]}</b> ${roles[guestRole(s)]} ${actors[s.guest]![guestRole(s)]} · leaves the company with a bow</span></p>`
-  const tonight = after.nights!.at(-1)!.reduce((x, y) => x + y, 0)
-  out += `<p class="tonight cue" ${c.at(0.4)}><span>Notices tonight</span><b>★ ${tonight}</b><span>Season</span><b>★ ${acclaim(after)}</b></p>`
-  return out
+  return out + tally
 }
 
 function office(c: Clock, s: State, bill: Bill | null, after: State) {
@@ -158,7 +167,7 @@ export function playbill(s: State) {
 export function ending(s: State) {
   if (!s.won) return playbill(s)
   const total = acclaim(s)
-  return `<p class="tonight"><span>${verdict(total)}</span><b>★ ${total}</b><span>Purse</span><b>${money(s.cash)}</b></p>${playbill(s)}`
+  return `<p class="tonight"><span>${verdict(total, s.mode)}</span><b>★ ${total}</b><span>Purse</span><b>${money(s.cash)}</b></p>${playbill(s)}`
 }
 
 export function reveal(s: State, after: State, action: string) {
@@ -176,7 +185,7 @@ export function reveal(s: State, after: State, action: string) {
   if (after.won) {
     const total = acclaim(after)
     c.wait(0.4)
-    out += `<section class="curtain cue" ${c.at(0.6)}><small>Curtain call · Deal ${after.rng.seed}</small><h2>${verdict(total)}</h2><p>Nine sellouts, three guest stars and ★ ${total} from the critics.</p>${playbill(after)}</section>`
+    out += `<section class="curtain cue" ${c.at(0.6)}><small>Curtain call · Deal ${after.rng.seed}</small><h2>${verdict(total, s.mode)}</h2><p>Nine sellouts, three guest stars and ★ ${total} from the critics.</p>${playbill(after)}</section>`
   }
   return `<div class="scene${after.won ? ' won' : ''}">${out}</div>`
 }

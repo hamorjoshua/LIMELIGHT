@@ -233,6 +233,47 @@ For a verified finish, follow the Crown table with one held star during weeks 2�
 
 In week 7, Ada waits in rehearsal, T arrives first and Eve is the first card of the refill. The season ends at £7. The standard season still permits two held stars.
 
+## Repertory
+
+**Prototype rule set, the default for a new game in the app.** Standard and One star in rehearsal stay unchanged, and every replay above still uses them. Repertory addresses two problems. Nothing before week 10 counted, and the company barely grew.
+
+Change | Rule
+--- | ---
+Rotating agency | The director is always on offer. The other eleven hires are shuffled into a queue and four are on offer at a time. After each week the longest-waiting offer goes to the back of the queue unless you signed them, and the row refills.
+New hires | Lou (Comedy 3, Song 3, Old, £5), Max (Drama 3, Song 2, New, £4), Nell (2/2/2, New, £3), Otto (1/1/1, Old, £1), Gloria (Comedy 2, Drama 3, Song 1, New, £6, **already a star**), a flyman who crews the Lantern (£2) and an accompanist who crews the Lyric (£2). The existing hires keep their fees.
+Weekly notices | Every running show earns its critics' stars each week it plays. Festival nights count double. The total is the season's score. A failed festival scores nothing.
+Word of mouth | A show earns £1 more each week for each critics' star above three.
+Purse | Start with £26.
+
+Score | Verdict
+---: | ---
+under 115 | A respectable season
+115–129 | The talk of the town
+130–144 | The critics' darling
+145+ | A legend of the stage
+
+### How it was balanced
+
+`npm run sim` plays seeded seasons with one heuristic player. The player has five strategy settings: when each house's festival run may open, how long to keep a run whose fees exceed its takings, the cash kept back after hiring, when to sign actors, and whether to buy extra hires. The search tunes those settings separately for each rule set on seeds 10,000–10,299, then reports seeds 0–2,999. The comparison is between rules, not between players. A human who plans like the replays above can do better than this player.
+
+Measure | Standard | Repertory
+--- | ---: | ---:
+Wins with the best settings | 73.0% | 80.2%
+Lit house-weeks per season, of 36 | 19.0 | 24.6
+Score among wins | 30–33 | 112–150, median 128
+Share of the score earned in weeks 1–9 | — | 48%
+
+The first Repertory draft failed. Keeping runs for their notices cut wins from 63% to 26%, and buying extra hires cut them to 14%. Steep extension fees and a £23 purse made both choices traps. With the director rotating out of the agency, the Crown often went dark. Keeping the director on offer, adding word of mouth and a £26 purse made each style viable at a measurable cost:
+
+Style, with the cautious settings as the base | Wins | Median score | 90th percentile | Lit house-weeks
+--- | ---: | ---: | ---: | ---:
+Cautious | 63.6% | 108 | 120 | 18.8
+Keep runs for notices | 61.1% | 119 | 126 | 20.6
+Buy extra hires | 62.6% | 113 | 121 | 18.8
+Both | 57.1% | 117 | 127 | 20.0
+
+**Open questions.** Dark weeks still occur because each house has only two scripts. In the traced seed 0 win, all three houses are dark in week 7. Scripts offered at the agency would be the next lever. The seven new hires use a mask and their initial until portraits are drawn. The Python replay tests cover Standard and One star only.
+
 ## Playing on iPhone
 
 Keep three house marquees above a scrollable audition and two fixed rehearsal spaces. Each marquee shows appeal, run age and **next week's net income**. Tap a script to highlight legal casts. Put the lead in the left slot and show the star they would gain before confirmation. Offer tap-to-place as well as drag.

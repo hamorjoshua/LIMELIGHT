@@ -18,6 +18,10 @@ Progress saves locally after each action. **New game** replaces the current save
 
 Every week ends with the night itself: each lit house raises its curtain, fills its rows and reports its takings, and dark houses show what an empty week costs. Each opening plays out first as its own scene: the cast takes the stage, the appeal tally lights up against the sellout mark, and the critics give their stars. Meeting the target earns three stars, and each point above it adds one, up to five. Every festival night reviews all three houses, and the season's total is your score. Notices never change cash or victory, so every recorded replay and trial still holds. Auditions deal the week's cards one at a time and name the star who ended the call. A win ends in a curtain call with the season's playbill.
 
+## Repertory
+
+New games start in **Repertory**, a prototype rule set. Four hires rotate through the agency each week while the director stays on offer, every running show earns critics' stars each week, and raves earn extra receipts. Choose **Standard** under New game for the original season. `npm run sim` compares both rule sets over thousands of seeded seasons. See [Repertory](DESIGN.md#repertory) for the rules and results.
+
 ## Build and install
 
 Run `npm run build` and `npm run preview` to test the production build. Serve `dist/` over HTTPS or localhost for offline play. After the first online load completes, reopen offline to check the cache. In Safari on iPhone, use Share → Add to Home Screen. Each installation keeps its own save. Load an available update from the banner.

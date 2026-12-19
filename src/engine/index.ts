@@ -14,6 +14,13 @@ export const names: Record<string, string> = {
   J: 'Jack',
   V: 'Vera',
   W: 'Touring manager',
+  L: 'Lou',
+  M: 'Max',
+  N: 'Nell',
+  O: 'Otto',
+  G: 'Gloria',
+  S: 'Flyman',
+  Q: 'Accompanist',
 }
 export const roles = ['Comedy', 'Drama', 'Song']
 export const actors: Record<string, [number, number, number, string]> = {
@@ -27,8 +34,38 @@ export const actors: Record<string, [number, number, number, string]> = {
   I: [3, 1, 2, 'New'],
   J: [2, 3, 0, 'Old'],
   V: [0, 2, 3, 'New'],
+  L: [3, 0, 3, 'Old'],
+  M: [0, 3, 2, 'New'],
+  N: [2, 2, 2, 'New'],
+  O: [1, 1, 1, 'Old'],
+  G: [2, 3, 1, 'New'],
 }
-export const fees: Record<string, number> = { T: 4, I: 3, J: 4, V: 4, W: 5 }
+/** The crew slot each card can fill. The touring manager fills any. */
+export const crewOf: Record<string, string> = { H: 'H', S: 'H', P: 'P', Q: 'P', T: 'T', W: '*' }
+export const fees: Record<string, number> = {
+  T: 4,
+  I: 3,
+  J: 4,
+  V: 4,
+  W: 5,
+  L: 5,
+  M: 4,
+  N: 3,
+  O: 1,
+  G: 6,
+  S: 2,
+  Q: 2,
+}
+/** Repertory: the director stays on offer while eleven hires rotate, and every week is reviewed. */
+export const REP = {
+  pool: 'IJVWLMNOGSQ',
+  standing: 'T',
+  offers: 4,
+  festival: 2,
+  buzz: 1, // extra receipts per critics' star above three
+  cash: 26,
+}
+export const isRep = (s: { mode: string }) => s.mode === 'rep'
 export const houses = ['Lantern', 'Lyric', 'Crown']
 export const scripts = [
   { name: 'The Honest Thief', house: 0, lead: 1, support: 0, crew: 'H', target: 6 },
@@ -47,7 +84,7 @@ export type Bill = {
   sold: boolean
 }
 export function initial(seed: number, mode = 'standard') {
-  return {
+  const s = {
     ...base(seed, mode),
     week: 1,
     cash: 23,
@@ -63,6 +100,8 @@ export function initial(seed: number, mode = 'standard') {
     nights: [] as number[][],
     guests: '',
     agency: 'TIJVW',
+    offers: '',
+    weekly: [] as number[],
     close: [] as string[],
     script: -1,
     cast: ['', '', ''],
@@ -72,15 +111,41 @@ export function initial(seed: number, mode = 'standard') {
     hire: '',
     last: '',
   }
+  if (mode === 'rep') {
+    s.cash = REP.cash
+    const pool = [...REP.pool]
+    shuffle(pool, s.rng)
+    s.offers = pool.slice(0, REP.offers).join('')
+    s.agency = REP.standing + pool.slice(REP.offers).join('')
+    s.stars += 'G'
+  }
+  return s
 }
 export type State = ReturnType<typeof initial>
+/** The hires a player can sign this week. */
+export const market = (s: State) =>
+  isRep(s) ? [...REP.standing].filter((k) => s.agency.includes(k)).join('') + s.offers : s.agency
+/** In Repertory, the offer that leaves the agency at the end of this week unless signed. */
+export const leaves = (s: State) => (isRep(s) ? s.offers.slice(0, 1) : '')
+/** Hires already signed this season. */
+export const signed = (s: State) =>
+  [...(isRep(s) ? REP.standing + REP.pool : 'TIJVW')]
+    .filter((k) => !s.agency.includes(k) && !(s.offers ?? '').includes(k))
+    .join('')
 export const rent = (age: number) => (age * (age - 1)) / 2
 /** Critics' stars, 1–5. Meeting the target earns three. Each point above it adds one. */
 export const review = (b: Pick<Bill, 'id' | 'appeal'>) =>
   Math.max(1, Math.min(5, b.appeal - scripts[b.id]!.target + 3))
 export const notices = ['', 'Panned', 'Mixed notices', 'Warm notices', 'Raves', 'A triumph']
-export const acclaim = (s: State) => (s.nights ?? []).flat().reduce((a, b) => a + b, 0)
-export function verdict(total: number) {
+const sum = (v: number[]) => v.reduce((a, b) => a + b, 0)
+export const acclaim = (s: State) => (isRep(s) ? sum(s.weekly ?? []) : sum((s.nights ?? []).flat()))
+export function verdict(total: number, mode = 'standard') {
+  if (mode === 'rep') {
+    if (total >= 145) return 'A legend of the stage'
+    if (total >= 130) return "The critics' darling"
+    if (total >= 115) return 'The talk of the town'
+    return 'A respectable season'
+  }
   if (total >= 38) return 'A legend of the stage'
   if (total >= 34) return "The critics' darling"
   if (total >= 30) return 'The talk of the town'
@@ -93,7 +158,7 @@ export function fits(s: State, id: string, slot: number) {
   const p = scripts[s.script]
   if (!p || !id || !s.available.includes(id)) return false
   return slot === 2
-    ? id === p.crew || id === 'W'
+    ? crewOf[id] === p.crew || crewOf[id] === '*'
     : Number(actors[id]?.[slot === 0 ? p.lead : p.support] || 0) > 0
 }
 export function preview(s: State): Bill | null {
@@ -104,13 +169,15 @@ export function preview(s: State): Bill | null {
   const stars = s.cast.filter((k) => s.stars.includes(k)).length
   const appeal = Number(a[p.lead]) + Number(b[p.support]) + Number(a[3] === b[3]) + stars
   const sold = appeal >= p.target
+  // Repertory: raves bring word of mouth.
+  const buzz = isRep(s) ? REP.buzz * Math.max(0, review({ id: s.script, appeal }) - 3) : 0
   return {
     id: s.script,
     cast: s.cast.join(''),
     start: s.week,
     appeal,
     sold,
-    income: 2 + 2 * Number(sold) + stars,
+    income: 2 + 2 * Number(sold) + stars + buzz,
   }
 }
 export function balance(s: State, bill: Bill | null) {
@@ -174,6 +241,8 @@ function settle(s: State) {
     s.available = s.available.replace(s.guest, '')
     s.nights = [...(s.nights ?? []), houses.map((_, i) => review(runAt(s, i)!))]
   }
+  if (isRep(s))
+    s.weekly = [...s.weekly, sum(s.runs.map(review)) * (s.week >= 10 ? REP.festival : 1)]
   s.cash += net
   s.last = `Receipts £${gross} · Extensions £${cost} · Overhead £5${bill ? ' · Opening £2' : ''}`
   s.log.push(
@@ -187,7 +256,7 @@ function settle(s: State) {
   if (s.cash < 0) s.result = `The company fell £${-s.cash} short in week ${s.week}.`
   else if (s.week === 12) {
     s.won = true
-    s.result = `Nine festival sellouts and ${acclaim(s)} critics' stars. ${[...s.guests].map((k) => names[k]).join(', ')} took the guest bills. You finished with £${s.cash}.`
+    s.result = `Nine festival sellouts and ${acclaim(s)} critics' stars ${isRep(s) ? 'across the season' : 'at the festival'}. ${[...s.guests].map((k) => names[k]).join(', ')} took the guest bills. You finished with £${s.cash}.`
   } else s.phase = 'prepare'
 }
 export function step(s: State, action: string) {
@@ -238,7 +307,7 @@ export function step(s: State, action: string) {
     if (verb === 'settle') return settle(s)
   } else if (s.phase === 'prepare') {
     if (verb === 'hire') {
-      check(s.agency.includes(arg) && s.cash >= fees[arg]!, 'Unaffordable hire.')
+      check(market(s).includes(arg) && s.cash >= fees[arg]!, 'Unaffordable hire.')
       s.hire = s.hire === arg ? '' : arg
       return
     }
@@ -253,10 +322,24 @@ export function step(s: State, action: string) {
       return
     }
     if (verb === 'advance') {
+      const leaving = leaves(s)
       if (s.hire) {
         s.cash -= fees[s.hire]!
         s.agency = s.agency.replace(s.hire, '')
+        s.offers = s.offers.replace(s.hire, '')
         s.pile.unshift(s.hire)
+      }
+      if (isRep(s)) {
+        // The longest-waiting offer leaves for the back of the list and the row refills.
+        const standing = [...s.agency].filter((k) => REP.standing.includes(k)).join('')
+        let queue = [...s.agency].filter((k) => !REP.standing.includes(k)).join('')
+        if (leaving && leaving !== s.hire) {
+          queue += leaving
+          s.offers = s.offers.replace(leaving, '')
+        }
+        const fill = REP.offers - s.offers.length
+        s.offers += queue.slice(0, fill)
+        s.agency = standing + queue.slice(fill)
       }
       s.held = s.reserve.join('')
       s.discard.push(...[...s.available].filter((v) => !s.held.includes(v)).sort())

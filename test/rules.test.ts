@@ -1,7 +1,7 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
-import { initial, step, preview, review, acclaim } from '../src/engine/index.ts'
+import { initial, step, preview, review, acclaim, market, leaves } from '../src/engine/index.ts'
 const lines = JSON.parse(readFileSync(new URL('fixtures.json', import.meta.url), 'utf8'))
 const titles = ['Thief', 'Door', 'Ferry', 'Bell', 'Will', 'Mask']
 for (const f of lines)
@@ -100,6 +100,37 @@ test('Each festival night records the notices of all three houses', () => {
   assert.equal(s.won, true)
   assert.equal(s.nights.length, 3)
   assert.ok(s.nights.every((n) => n.length === 3 && n.every((v) => v >= 3)))
-  assert.equal(acclaim(s), s.nights.flat().reduce((a, b) => a + b, 0))
+  assert.equal(
+    acclaim(s),
+    s.nights.flat().reduce((a, b) => a + b, 0),
+  )
   assert.equal(s.history.length, s.used.length)
+})
+test('Repertory keeps the director on offer while four other hires rotate', () => {
+  const s = initial(5, 'rep')
+  assert.equal(s.cash, 26)
+  assert.equal(market(s).length, 5)
+  assert.ok(market(s).startsWith('T'))
+  const first = leaves(s)
+  for (const a of ['call', 'settle', 'advance']) step(s, a)
+  assert.ok(!market(s).includes(first), 'the longest-waiting offer leaves')
+  assert.ok(s.agency.endsWith(first), 'and joins the back of the queue')
+  assert.equal(s.offers.length, 4)
+  // Signing the leaving hire means nobody else leaves that week.
+  const next = leaves(s)
+  const rest = s.offers.slice(1)
+  for (const a of ['call', 'settle', 'hire:' + next, 'advance']) step(s, a)
+  assert.ok(s.pile[0] === next)
+  assert.ok(s.offers.startsWith(rest))
+})
+test('Repertory reviews every running show each week and pays for raves', () => {
+  const s = initial(0, 'rep')
+  for (const a of ['call', 'script:0', 'pick:A', 'pick:R', 'pick:H', 'settle']) step(s, a)
+  const bill = s.runs[0]!
+  assert.equal(review(bill), 5)
+  assert.equal(bill.income, 2 + 2 + 1 + 2)
+  assert.deepEqual(s.weekly, [5])
+  for (const a of ['advance', 'call', 'settle']) step(s, a)
+  assert.deepEqual(s.weekly, [5, 5])
+  assert.equal(acclaim(s), 10)
 })

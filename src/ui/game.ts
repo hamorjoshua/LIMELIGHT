@@ -1,5 +1,5 @@
 import { mount, stat, head, btn, go, row, sign, money } from './session.ts'
-import { board, details, poster } from './art.ts'
+import { board, details, poster, portrait } from './art.ts'
 import { reveal, ending, stars, face } from './reveal.ts'
 import './art.css'
 import './reveal.css'
@@ -21,6 +21,13 @@ import {
   balance,
   rent,
   fits,
+  crewOf,
+  market,
+  signed,
+  leaves,
+  acclaim,
+  isRep,
+  REP,
   type State,
 } from '../engine/index.ts'
 const rules = `<h3>Fill all three houses</h3><p>Sell out every house in each of weeks 10, 11 and 12. Finish with at least £0. You need six actors on stage, three crew and a different guest each festival week. Hire at least two more actors and a director or touring manager.</p>
@@ -29,11 +36,11 @@ const rules = `<h3>Fill all three houses</h3><p>Sell out every house in each of 
 <h3>Balance the books</h3><p>Earn £2 per running production, another £2 for a sellout and £1 per star at opening. Pay £5 overhead plus each show's age fee. The first six weeks cost £0, £1, £3, £6, £10 and £15. The increase grows by £1 each week. A negative balance loses.</p>
 <h3>Prepare</h3><p>Sign up to one hire for the next draw. Hold up to two cards. In the one-star variant only one held card may be a star. Everyone else goes to discard.</p>
 <h3>Critics' notices</h3><p>Every opening is reviewed. Meeting the target earns three stars and each point of appeal above it adds another, up to five. Each festival night the critics review all three houses. Their stars are your season's score. They do not affect cash or victory.</p>
-<h3>Festival guests</h3><p>Week 10 needs Drama 2, week 11 Song 2, week 12 Comedy 2. Guests leave the deck. You can replace shows during the festival if the new production also sells out.</p>`
+<h3>Festival guests</h3><p>Week 10 needs Drama 2, week 11 Song 2, week 12 Comedy 2. Guests leave the deck. You can replace shows during the festival if the new production also sells out.</p>
+<h3>Repertory rules</h3><p>A prototype season with a living agency and a critic in the stalls every night.</p><p><b>Rotating agency.</b> The director is always on offer. Eleven other hires queue at the agency and four are on offer at a time. Each week the longest-waiting offer leaves for the back of the queue unless you sign them, and the row refills. New faces include a flyman and an accompanist, who crew the Lantern and the Lyric, and Gloria, who arrives a star.</p><p><b>Weekly notices.</b> Every running show earns its critics' stars every week it plays. Festival nights count double. The season's total is your score, and a failed festival scores nothing.</p><p><b>Word of mouth.</b> A show earns £1 more each week for every critics' star above three.</p><p><b>Purse.</b> Start with £26.</p>`
 const person = (s: State, id: string) => {
   const a = actors[id]
-  const index = 'ARKBDEFIJVHPTW'.indexOf(id)
-  return `<span class="seat"><i style="--x:${((index % 4) * 100) / 3}%;--y:${(Math.floor(index / 4) * 100) / 3}%" aria-hidden="true"></i><span class="who">${s.stars.includes(id) ? '<span class="fame">★</span> ' : ''}${names[id]}<small>${
+  return `<span class="seat"><i ${portrait(id)} aria-hidden="true"></i><span class="who">${s.stars.includes(id) ? '<span class="fame">★</span> ' : ''}${names[id]}<small>${
     a
       ? a
           .slice(0, 3)
@@ -41,13 +48,20 @@ const person = (s: State, id: string) => {
           .join(' · ') +
         '  ' +
         a[3]
-      : 'Crew'
+      : 'Crew · ' + crewRole[crewOf[id]!]
   }${s.held.includes(id) ? ' · Held' : ''}</small></span></span>`
+}
+const crewRole: Record<string, string> = {
+  H: 'Stagehand',
+  P: 'Pianist',
+  T: 'Directs the Crown',
+  '*': 'Any slot',
 }
 function panel(s: State) {
   if (s.phase === 'close') {
-    const actorsNeeded = Math.max(0, [...s.agency].filter((k) => actors[k]).length - 1)
-    const crewNeeded = Number(s.agency.includes('T') && s.agency.includes('W'))
+    const mine = signed(s)
+    const actorsNeeded = Math.max(0, 2 - [...mine].filter((k) => actors[k]).length)
+    const crewNeeded = Number(!mine.includes('T') && !mine.includes('W'))
     const live = s.runs.filter((b) => !s.close.includes(String(b.id)))
     const value = live.reduce((sum, b) => sum + b.income - rent(s.week - b.start + 1), -5)
     return (
@@ -88,8 +102,8 @@ function panel(s: State) {
     return (
       head('After the show', 'Prepare next week', s.last) +
       `<h3>Rehearsal · ${s.reserve.length} / 2</h3><p>Keep cards for the next audition. ${s.mode === 'one' ? 'One star maximum.' : ''}</p><div class="group two">${[...s.available].map((c) => btn('hold:' + c, person(s, c), s.reserve.includes(c) ? 'selected' : '')).join('') || '<p>No cards left.</p>'}</div>
-  <h3>Agency</h3><p>Sign one hire or save the money.</p>
-  <div class="group two">${[...s.agency].map((c) => btn('hire:' + c, person(s, c) + '<small>£' + fees[c] + '</small>', s.hire === c ? 'selected' : '', fees[c]! > s.cash)).join('')}</div>
+  <h3>Agency</h3><p>Sign one hire or save the money.${leaves(s) ? `${market(s).includes('T') ? ' The director is always available.' : ''} <b>${names[leaves(s)]}</b> leaves after this week unless signed.` : ''}</p>
+  <div class="group two">${[...market(s)].map((c) => btn('hire:' + c, person(s, c) + '<small>£' + fees[c] + (c === leaves(s) ? ' · Leaving' : '') + '</small>', s.hire === c ? 'selected' : '', fees[c]! > s.cash)).join('')}</div>
   <div class="actions">${go('advance', `Week ${s.week + 1} · £${s.cash - (fees[s.hire] || 0)}`)}</div>`
     )
   }
@@ -155,7 +169,7 @@ function panel(s: State) {
 mount({
   name: 'Limelight',
   version: 1,
-  modes: { standard: 'Standard', one: 'One star in rehearsal' },
+  modes: { rep: 'Repertory (prototype)', standard: 'Standard', one: 'One star in rehearsal' },
   rules,
   reveal,
   ending,
@@ -167,7 +181,7 @@ mount({
     stat('Week', s.week + ' / 12') +
     stat('Cash', money(s.cash)) +
     stat('Sellouts', s.runs.filter((b) => b.sold).length + ' / 3') +
-    stat('Held', s.held.length + ' / 2'),
+    (isRep(s) ? stat('Notices', '★ ' + acclaim(s)) : stat('Held', s.held.length + ' / 2')),
   help(s, topic) {
     if (topic.startsWith('house')) return details(s, Number(topic.slice(-1)))
     return [
@@ -175,20 +189,23 @@ mount({
       `<p>Hire at least two actors and one crew member by the end. Ratings show Comedy, Drama and Song.</p>${Object.keys(
         names,
       )
+        .filter((id) => isRep(s) || !REP.pool.includes(id) || 'IJVW'.includes(id))
         .map((id) =>
           row(
             person(s, id),
-            s.agency.includes(id)
-              ? 'Agency · £' + fees[id]
-              : s.guests.includes(id)
-                ? 'Guest'
-                : s.runs.some((b) => b.cast.includes(id))
-                  ? 'On stage'
-                  : s.held.includes(id)
-                    ? 'Held'
-                    : s.available.includes(id)
-                      ? 'Available'
-                      : 'Company',
+            market(s).includes(id)
+              ? 'On offer · £' + fees[id]
+              : s.agency.includes(id)
+                ? 'At the agency'
+                : s.guests.includes(id)
+                  ? 'Guest'
+                  : s.runs.some((b) => b.cast.includes(id))
+                    ? 'On stage'
+                    : s.held.includes(id)
+                      ? 'Held'
+                      : s.available.includes(id)
+                        ? 'Available'
+                        : 'Company',
           ),
         )
         .join('')}`,

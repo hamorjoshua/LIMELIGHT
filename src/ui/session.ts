@@ -75,7 +75,7 @@ export function mount<S extends Base>(g: Game<S>) {
   let timer: number,
     volatile = false
   const fresh = () => crypto.getRandomValues(new Uint32Array(1))[0]!
-  let state = g.initial(fresh(), 'standard'),
+  let state = g.initial(fresh(), Object.keys(g.modes)[0]!),
     undo: S[] = []
   const say = (message: string) => {
     window.clearTimeout(timer)
@@ -219,7 +219,7 @@ export function mount<S extends Base>(g: Game<S>) {
     }
     render()
   } catch {
-    state = g.initial(fresh(), 'standard')
+    state = g.initial(fresh(), Object.keys(g.modes)[0]!)
     undo = []
     render()
     say('Could not resume the saved deal.')
