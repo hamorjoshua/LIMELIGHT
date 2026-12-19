@@ -126,6 +126,17 @@ For week *n* of any run the fee is *n × (n − 1) ÷ 2*. Settle receipts and co
 
 Sign at most one affordable hire. Put them face up on top of the draw pile for next week. Keep up to two remaining cards of any type in rehearsal, including cards held in previous weeks. Discard the rest. Advance one week. No card can occupy two places.
 
+### Critics' notices
+
+Review every opening. A show that meets its threshold earns three stars, and each point of appeal above it adds one, to a maximum of five. Each point below it removes one, to a minimum of one. On each festival night, add up the stars of the three running shows. **The total across the three nights is the season's score.** Notices never affect cash, income or victory. The Lantern allows up to +3 appeal, the Lyric +2 and the Crown +1, so a perfect season scores 42.
+
+Score | Verdict
+---: | ---
+27–29 | A respectable season
+30–33 | The talk of the town
+34–37 | The critics' darling
+38+ | A legend of the stage
+
 ## A season you can replay
 
 Use the starting stack above. For this replay only, whenever a refill is needed use these exact orders, leftmost first. Each contains the entire discard at that instant.

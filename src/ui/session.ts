@@ -41,6 +41,10 @@ type Game<S extends Base> = {
   board: (s: S) => string
   panel: (s: S) => string
   help?: (s: S, topic: string) => [string, string]
+  /** A staged scene shown after a committed action, such as an opening night. */
+  reveal?: (before: S, after: S, action: string) => string
+  /** Extra content for the panel once the season has ended. */
+  ending?: (s: S) => string
   version: number
 }
 const el = (id: string) => document.querySelector<HTMLElement>(id)!
@@ -51,6 +55,23 @@ export function mount<S extends Base>(g: Game<S>) {
   toast.id = 'toast'
   toast.setAttribute('role', 'status')
   document.body.append(toast)
+  const show = document.createElement('dialog')
+  show.className = 'show'
+  show.setAttribute('aria-labelledby', 'show-title')
+  document.body.append(show)
+  let shown = 0
+  const stage = (html: string) => {
+    show.classList.remove('skip')
+    show.innerHTML =
+      html + `<div class="actions cue" style="--at:${shown}s">${go('!dismiss', 'Continue')}</div>`
+    show.showModal()
+    show.scrollTop = 0
+    show.querySelector<HTMLButtonElement>('[data-a="!dismiss"]')!.focus({ preventScroll: true })
+  }
+  // A tap away from the button skips straight to the end of the scene.
+  show.addEventListener('click', (e) => {
+    if (!(e.target as HTMLElement).closest('button')) show.classList.add('skip')
+  })
   let timer: number,
     volatile = false
   const fresh = () => crypto.getRandomValues(new Uint32Array(1))[0]!
@@ -75,7 +96,8 @@ export function mount<S extends Base>(g: Game<S>) {
     if (!modal.open) modal.showModal()
     modal.scrollTop = 0
   }
-  function render() {
+  function render(just = '') {
+    document.documentElement.dataset.just = just
     el('header').innerHTML =
       `<div class="nav"><h1>${g.name}</h1>${tool('undo', 'Undo selection', !undo.length)}${tool('log', 'Ledger')}${tool('book', 'How to play')}${tool('new', 'New game')}</div>`
     el('#top').innerHTML = `<div class="stats">${g.top(state)}</div>`
@@ -85,12 +107,15 @@ export function mount<S extends Base>(g: Game<S>) {
           g.modes[state.mode] + ' · Deal ' + state.rng.seed,
           state.won ? 'Victory' : 'Season over',
           state.result,
-        ) + `<div class="actions">${btn('!log', 'Ledger')}${go('!new', 'New game')}</div>`
+        ) +
+        (g.ending?.(state) ?? '') +
+        `<div class="actions">${btn('!log', 'Ledger')}${go('!new', 'New game')}</div>`
       : g.panel(state)
     if (volatile) say('Device storage is unavailable. This session is temporary.')
   }
   function menu(action: string) {
     if (action === '!close') modal.close()
+    if (action === '!dismiss') show.close()
     if (action === '!book')
       open(
         'How to play',
@@ -164,14 +189,20 @@ export function mount<S extends Base>(g: Game<S>) {
     const commit = state.lock !== next.lock || !!next.result
     if (commit) undo = []
     else undo = [...undo.slice(-19), state]
+    const before = state
     state = next
     save()
-    render()
+    render(commit ? a : '')
+    const scene = commit ? g.reveal?.(before, next, a) : ''
     if (commit) {
       el('main').scrollTop = 0
       el('#bottom').scrollTop = 0
     }
-    if (e.detail === 0) {
+    if (scene) {
+      const cues = [...scene.matchAll(/--at:([\d.]+)s/g)].map((m) => Number(m[1]))
+      shown = Math.max(0.4, ...cues.map((t) => t + 0.3))
+      stage(scene)
+    } else if (e.detail === 0) {
       const match = Array.from(document.querySelectorAll<HTMLButtonElement>('button[data-a]')).find(
         (b) => b.dataset.a === a,
       )

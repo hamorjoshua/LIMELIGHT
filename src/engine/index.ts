@@ -38,7 +38,7 @@ export const scripts = [
   { name: 'A Winter Will', house: 2, lead: 1, support: 1, crew: 'T', target: 8 },
   { name: 'The Velvet Mask', house: 2, lead: 1, support: 0, crew: 'T', target: 8 },
 ]
-type Bill = {
+export type Bill = {
   id: number
   cast: string
   start: number
@@ -59,6 +59,8 @@ export function initial(seed: number, mode = 'standard') {
     available: '',
     used: [] as number[],
     runs: [] as Bill[],
+    history: [] as Bill[],
+    nights: [] as number[][],
     guests: '',
     agency: 'TIJVW',
     close: [] as string[],
@@ -73,6 +75,17 @@ export function initial(seed: number, mode = 'standard') {
 }
 export type State = ReturnType<typeof initial>
 export const rent = (age: number) => (age * (age - 1)) / 2
+/** Critics' stars, 1–5. Meeting the target earns three. Each point above it adds one. */
+export const review = (b: Pick<Bill, 'id' | 'appeal'>) =>
+  Math.max(1, Math.min(5, b.appeal - scripts[b.id]!.target + 3))
+export const notices = ['', 'Panned', 'Mixed notices', 'Warm notices', 'Raves', 'A triumph']
+export const acclaim = (s: State) => (s.nights ?? []).flat().reduce((a, b) => a + b, 0)
+export function verdict(total: number) {
+  if (total >= 38) return 'A legend of the stage'
+  if (total >= 34) return "The critics' darling"
+  if (total >= 30) return 'The talk of the town'
+  return 'A respectable season'
+}
 export const guestRole = (s: State) => [1, 2, 0][s.week - 10] ?? -1
 export const eligible = (s: State, id: string) => Number(actors[id]?.[guestRole(s)] || 0) >= 2
 export const runAt = (s: State, house: number) => s.runs.find((r) => scripts[r.id]!.house === house)
@@ -137,6 +150,7 @@ function settle(s: State) {
   const { gross, cost, net } = balance(s, bill)
   if (bill) {
     s.runs.push(bill)
+    s.history = [...(s.history ?? []), bill]
     s.used.push(bill.id)
     for (const c of bill.cast) s.available = s.available.replace(c, '')
     if (bill.sold && !s.stars.includes(bill.cast[0]!)) s.stars += bill.cast[0]
@@ -158,6 +172,7 @@ function settle(s: State) {
     )
     s.guests += s.guest
     s.available = s.available.replace(s.guest, '')
+    s.nights = [...(s.nights ?? []), houses.map((_, i) => review(runAt(s, i)!))]
   }
   s.cash += net
   s.last = `Receipts £${gross} · Extensions £${cost} · Overhead £5${bill ? ' · Opening £2' : ''}`
@@ -172,7 +187,7 @@ function settle(s: State) {
   if (s.cash < 0) s.result = `The company fell £${-s.cash} short in week ${s.week}.`
   else if (s.week === 12) {
     s.won = true
-    s.result = `Nine festival sellouts. ${[...s.guests].map((k) => names[k]).join(', ')} took the guest bills. You finished with £${s.cash}.`
+    s.result = `Nine festival sellouts and ${acclaim(s)} critics' stars. ${[...s.guests].map((k) => names[k]).join(', ')} took the guest bills. You finished with £${s.cash}.`
   } else s.phase = 'prepare'
 }
 export function step(s: State, action: string) {

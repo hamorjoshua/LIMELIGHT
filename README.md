@@ -14,6 +14,10 @@ Use Node.js 22.18 or later. From the repository root, run `npm ci` and `npm run 
 
 Progress saves locally after each action. **New game** replaces the current save and lets you enter a deal number from 0 to 4294967295 or leave it blank. The opening deck is fixed. The number controls the subsequent shuffles. Repeat the same actions to reproduce the same draws.
 
+## Opening nights and notices
+
+Each opening plays out as a scene: the cast takes the stage, the appeal tally lights up against the sellout mark, and the critics give their stars. Meeting the target earns three stars, and each point above it adds one, up to five. Every festival night reviews all three houses, and the season's total is your score. Notices never change cash or victory, so every recorded replay and trial still holds. Auditions deal the week's cards one at a time and name the star who ended the call. A win ends in a curtain call with the season's playbill.
+
 ## Build and install
 
 Run `npm run build` and `npm run preview` to test the production build. Serve `dist/` over HTTPS or localhost for offline play. After the first online load completes, reopen offline to check the cache. In Safari on iPhone, use Share → Add to Home Screen. Each installation keeps its own save. Load an available update from the banner.

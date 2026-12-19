@@ -6,7 +6,10 @@ const repeat = (n: number, draw: (i: number) => string) =>
 export const poster = (i: number) =>
   `<i class="poster" aria-hidden="true" style="--px:${(i % 3) * 50}%;--py:${Math.floor(i / 3) * 100}%"></i>`
 export function board(s: State) {
-  return `<div class="stage"><div class="bills">${houses
+  const petals = s.won
+    ? `<div class="petals" aria-hidden="true">${repeat(18, (i) => `<i style="--x:${(i * 37) % 100}%;--d:${(i * 0.53) % 4}s;--s:${0.7 + ((i * 7) % 5) / 10};--r:${(i * 67) % 360}deg"></i>`)}</div>`
+    : ''
+  return `<div class="stage${s.won ? ' won' : ''}">${petals}<div class="bills">${houses
     .map((h, i) => {
       const b = runAt(s, i),
         closing = b && s.close.includes(String(b.id))

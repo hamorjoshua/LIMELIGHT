@@ -1,7 +1,7 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
-import { initial, step, preview } from '../src/engine/index.ts'
+import { initial, step, preview, review, acclaim } from '../src/engine/index.ts'
 const lines = JSON.parse(readFileSync(new URL('fixtures.json', import.meta.url), 'utf8'))
 const titles = ['Thief', 'Door', 'Ferry', 'Bell', 'Will', 'Mask']
 for (const f of lines)
@@ -70,4 +70,36 @@ test('A closed bill retires its script even if the same house is free', () => {
   assert.throws(() => step(s, 'script:0'), /unavailable/)
   step(s, 'script:1')
   assert.equal(s.script, 1)
+})
+test('Critics award three stars at the target and one more per point above it', () => {
+  const s = initial(0)
+  for (const a of ['call', 'script:0', 'pick:A', 'pick:R', 'pick:H', 'settle']) step(s, a)
+  const bill = s.history[0]!
+  assert.equal(bill.appeal, 8)
+  assert.equal(review(bill), 5)
+  assert.equal(review({ id: 4, appeal: 6 }), 1)
+  assert.equal(review({ id: 4, appeal: 8 }), 3)
+})
+test('Each festival night records the notices of all three houses', () => {
+  const f = lines.find((x: { win: boolean }) => x.win)
+  let s = initial(f.seed, f.mode)
+  for (const [, d] of f.weeks) {
+    if ([4, 5, 11].includes(s.week)) step(s, 'close:' + s.runs[0]!.id)
+    step(s, 'call')
+    if (d.cast) {
+      step(s, 'script:' + titles.indexOf(d.script))
+      for (const card of d.cast) step(s, 'pick:' + card)
+    }
+    if (d.guest) step(s, 'guest:' + d.guest)
+    step(s, 'settle')
+    if (s.result) break
+    if (d.hire) step(s, 'hire:' + d.hire)
+    for (const c of d.hold) step(s, 'hold:' + c)
+    step(s, 'advance')
+  }
+  assert.equal(s.won, true)
+  assert.equal(s.nights.length, 3)
+  assert.ok(s.nights.every((n) => n.length === 3 && n.every((v) => v >= 3)))
+  assert.equal(acclaim(s), s.nights.flat().reduce((a, b) => a + b, 0))
+  assert.equal(s.history.length, s.used.length)
 })
