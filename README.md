@@ -16,7 +16,7 @@ Progress saves locally after each action. **New game** replaces the current save
 
 ## Opening nights and notices
 
-Each opening plays out as a scene: the cast takes the stage, the appeal tally lights up against the sellout mark, and the critics give their stars. Meeting the target earns three stars, and each point above it adds one, up to five. Every festival night reviews all three houses, and the season's total is your score. Notices never change cash or victory, so every recorded replay and trial still holds. Auditions deal the week's cards one at a time and name the star who ended the call. A win ends in a curtain call with the season's playbill.
+Every week ends with the night itself: each lit house raises its curtain, fills its rows and reports its takings, and dark houses show what an empty week costs. Each opening plays out first as its own scene: the cast takes the stage, the appeal tally lights up against the sellout mark, and the critics give their stars. Meeting the target earns three stars, and each point above it adds one, up to five. Every festival night reviews all three houses, and the season's total is your score. Notices never change cash or victory, so every recorded replay and trial still holds. Auditions deal the week's cards one at a time and name the star who ended the call. A win ends in a curtain call with the season's playbill.
 
 ## Build and install
 

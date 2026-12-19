@@ -7,6 +7,7 @@ import {
   names,
   notices,
   preview,
+  rent,
   review,
   roles,
   runAt,
@@ -83,22 +84,42 @@ function opening(c: Clock, s: State, bill: Bill) {
   return out
 }
 
-function night(c: Clock, s: State, after: State) {
+const SEATS = 10
+function night(c: Clock, s: State, after: State, title: boolean) {
+  const festival = s.week >= 10
   const n = s.week - 9
-  const failed = !!after.result && !after.won && !after.nights?.[n - 1]
-  let out = `<header class="cue" ${c.at(0.4)}><small>Festival · Night ${n} of 3</small><h2 ${'id="show-title"'}>${failed ? 'The festival falters' : ['Opening gala', 'Second night', 'Closing night'][n - 1]}</h2></header><div class="houses">`
+  const failed = festival && !!after.result && !after.won && !after.nights?.[n - 1]
+  const lit = houses.filter((_, i) => runAt(after, i)).length
+  const name = failed
+    ? 'The festival falters'
+    : festival
+      ? ['Opening gala', 'Second night', 'Closing night'][n - 1]
+      : lit
+        ? 'Curtain up'
+        : 'A dark night'
+  let out = `<header class="cue" ${c.at(0.4)}><small>${festival ? `Festival · Night ${n} of 3` : `Week ${s.week} · Tonight`}</small><h2 ${title ? 'id="show-title"' : ''}>${name}</h2></header><div class="houses">`
   out += houses
     .map((h, i) => {
       const b = runAt(after, i)
-      const ok = !!b?.sold
-      return `<div class="house-night ${ok ? '' : 'dark'} cue" ${c.at(0.45)}>${b ? poster(b.id) : '<span class="empty">✦</span>'}<small>${h}</small><b>${b ? scripts[b.id]!.name : 'Dark'}</b>${b ? stars(review(b)) : ''}<em>${ok ? 'Sold out' : b ? 'Empty seats' : 'No show'}</em></div>`
+      if (!b)
+        return `<div class="house-night dark cue" ${c.at(0.3)}><span class="empty">✦</span><small>${h}</small><b>Dark</b><em>No show</em></div>`
+      const age = s.week - b.start + 1
+      const net = b.income - rent(age)
+      const filled = b.sold
+        ? SEATS
+        : Math.max(1, Math.round((SEATS * b.appeal) / scripts[b.id]!.target))
+      const curtain = c.at(0.25)
+      const seats = Array.from(
+        { length: SEATS },
+        (_, j) => `<i class="${j < filled ? 'on' : ''}" ${j < filled ? c.at(0.05) : ''}></i>`,
+      ).join('')
+      const cheer = !b.sold ? 'Thin house' : review(b) >= 4 ? 'Standing ovation' : 'Full house'
+      return `<div class="house-night playing cue" ${curtain}><span class="curtain-drop" ${curtain}></span>${poster(b.id)}<small>${h} · ${age === 1 ? 'Premiere' : 'Week ' + age}</small><b>${scripts[b.id]!.name}</b><span class="seats" role="img" aria-label="${filled} of ${SEATS} rows filled">${seats}</span><em class="cue" ${c.at(0.15)}>${cheer}</em>${stars(review(b))}<span class="take cue ${net < 0 ? 'bad' : ''}" ${c.at(0.2)}>${net < 0 ? '' : '+'}${money(net)}${net < 0 ? ' · fees exceed takings' : ''}</span></div>`
     })
     .join('')
   out += '</div>'
-  if (failed) {
-    out += `<p class="cue lament" ${c.at(0.4)}>${after.result}</p>`
-    return out
-  }
+  if (failed) return out + `<p class="cue lament" ${c.at(0.4)}>${after.result}</p>`
+  if (!festival) return out
   out += `<p class="promote cue" ${c.at(0.5)}>${face(s.guest)}<span><b>Special guest · ${names[s.guest]}</b> ${roles[guestRole(s)]} ${actors[s.guest]![guestRole(s)]} · leaves the company with a bow</span></p>`
   const tonight = after.nights!.at(-1)!.reduce((x, y) => x + y, 0)
   out += `<p class="tonight cue" ${c.at(0.4)}><span>Notices tonight</span><b>★ ${tonight}</b><span>Season</span><b>★ ${acclaim(after)}</b></p>`
@@ -144,17 +165,13 @@ export function reveal(s: State, after: State, action: string) {
   if (action !== 'settle') return ''
   const bill = preview(s)
   const festival = s.week >= 10
-  const broke = !!after.result && !after.won && !festival
-  if (!bill && !festival && !broke) return ''
   const c = clock()
   let out = ''
-  if (broke && !bill)
-    out += `<header class="cue" ${c.at(0.4)}><small>Week ${s.week} · Settlement</small><h2 id="show-title">The bailiffs arrive</h2></header>`
-  if (bill) out += opening(c, s, bill)
-  if (festival) {
-    if (bill) c.wait(0.3)
-    out += night(c, s, after)
+  if (bill) {
+    out += opening(c, s, bill)
+    c.wait(0.3)
   }
+  out += night(c, s, after, !bill)
   if (!festival || after.nights?.length === s.week - 9) out += office(c, s, bill, after)
   if (after.won) {
     const total = acclaim(after)

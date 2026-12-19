@@ -474,3 +474,72 @@ dialog.show::backdrop {
     opacity: 0.9;
   }
 }
+
+/* A playing house: the curtain rises and the rows fill. */
+.house-night.playing {
+  position: relative;
+  overflow: hidden;
+}
+.curtain-drop {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  background:
+    repeating-linear-gradient(
+      90deg,
+      #0000 0 9px,
+      #0000003d 9px 12px,
+      #ffffff14 12px 14px,
+      #0000 14px 18px
+    ),
+    linear-gradient(#a3162d, #5c0a1a);
+  transform: translateY(-101%);
+  pointer-events: none;
+}
+.show .curtain-drop {
+  animation: rise-curtain 0.9s cubic-bezier(0.6, 0, 0.3, 1) var(--at) both;
+}
+@keyframes rise-curtain {
+  from {
+    transform: none;
+  }
+}
+.seats {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 3px;
+  width: 78%;
+  margin: 5px 0 3px;
+}
+.seats i {
+  height: 6px;
+  border-radius: 3px 3px 1px 1px;
+  background: #ffffff1a;
+}
+.seats i.on {
+  background: #e8b964;
+}
+.show .seats i.on {
+  animation: lit 0.2s ease-out var(--at) both;
+}
+.house-night .take {
+  font:
+    650 0.95rem Display,
+    serif;
+  color: #ffd27a;
+  margin-top: 2px;
+}
+.house-night .take.bad {
+  font:
+    600 0.72rem/1.2 Body,
+    sans-serif;
+}
+.house-night small {
+  font-size: 0.6rem;
+  letter-spacing: 0.08em;
+}
+.show * + header {
+  margin-top: 22px;
+  padding-top: 16px;
+  border-top: 1px solid #e8b96440;
+}
