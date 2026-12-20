@@ -1,10 +1,23 @@
 import { houses, runAt, scripts, rent, names, type State } from '../engine/index.ts'
 import { btn, sign } from './session.ts'
 
+// Portraits and stage figures use the same left-to-right order on each sheet.
+const trios = [
+  ['CUY', 'newcomers'],
+  ['phz', 'players-a'],
+  ['lgb', 'players-b'],
+] as const
+export function trio(id: string) {
+  for (const [actors, sheet] of trios) {
+    const column = actors.indexOf(id)
+    if (column >= 0) return { sheet, x: column * 50 }
+  }
+}
+
 export function portrait(id: string) {
-  const newcomer = 'CUY'.indexOf(id)
-  if (newcomer >= 0)
-    return `style="--portraits:var(--newcomers);--cols:300%;--rows:100%;--x:${newcomer * 50}%;--y:0%"`
+  const cell = trio(id)
+  if (cell)
+    return `style="--portraits:var(--${cell.sheet});--cols:300%;--rows:100%;--x:${cell.x}%;--y:0%"`
   const hire = 'LMNOGSQ'.indexOf(id)
   const i = hire >= 0 ? hire : 'ARKBDEFIJVHPTW'.indexOf(id)
   const rows = hire >= 0 ? 3 : 4

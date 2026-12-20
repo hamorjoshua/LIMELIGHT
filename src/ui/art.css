@@ -2,6 +2,11 @@
   --illustration: url('/art/theater.webp');
   --agency: url('/art/agency.webp');
   --newcomers: url('/art/newcomers.webp');
+  --players-a: url('/art/players-a.webp');
+  --players-b: url('/art/players-b.webp');
+  --newcomers-stage: url('/art/newcomers-stage.webp');
+  --players-a-stage: url('/art/players-a-stage.webp');
+  --players-b-stage: url('/art/players-b-stage.webp');
   --portraits: url('/art/company.webp');
   --bills: url('/art/bills.webp');
 }

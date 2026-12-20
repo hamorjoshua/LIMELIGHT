@@ -111,7 +111,6 @@
   filter: drop-shadow(0.4cqw 0.35cqw 0.35cqw #210813a1);
 }
 .figure.newcomer {
-  background-image: url('/art/newcomers-stage.webp');
   background-size: 300% 100%;
 }
 .figure + .figure {

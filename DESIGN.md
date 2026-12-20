@@ -239,7 +239,7 @@ In week 7, Ada waits in rehearsal, T arrives first and Eve is the first card of 
 
 Change | Rule
 --- | ---
-Rotating agency | The director stays on offer until signed. New seasons shuffle fourteen other hires into a queue and show four at a time. After each week the longest-waiting offer goes to the back of the queue unless you signed them, and the row refills. Existing saves keep their original roster.
+Rotating agency | The director stays on offer until signed. New seasons shuffle 20 other hires into a queue and show four at a time. Each week the two oldest offers are marked “Leaving.” Return any unsigned marked cards to the back of the queue, then refill the row. Everyone appears by week nine. Earlier saves keep their roster and rotate one offer a week.
 New hires | Lou (Comedy 3, Song 3, Old, £5), Max (Drama 3, Song 2, New, £4), Nell (2/2/2, New, £3), Otto (1/1/1, Old, £1), Gloria (Comedy 2, Drama 3, Song 1, New, £6, **already a star**), a flyman who crews the Lantern (£2) and an accompanist who crews the Lyric (£2). The existing hires keep their fees.
 Weekly notices | Every running show earns its critics' stars each week it plays. Festival nights count double. The total is the season's score. A failed festival scores nothing.
 Word of mouth | A show earns £1 more each week for each critics' star above three.
@@ -260,15 +260,29 @@ When a star reveals more cards, lock that role and the script. You can change an
 
 On the first audition, choose *The Night Ferry* and cast Bea as lead. Rose is now the only uncast star. Draw the pianist, Dan and Felix. Casting Rose in support reveals Eve, the last card. The pianist completes the cast for 9 appeal at the Lyric.
 
-Three new actors enter through the rotating agency. All arrive without star billing.
+The expanded agency brings the roster to 24 actors and six crew. These nine actors enter through the same queue as the other hires. Only Lin starts as a star among the nine.
 
 ID | Actor | Comedy | Drama | Song | School | Fee
 --- | --- | ---: | ---: | ---: | --- | ---:
 C | Celia | 3 | 2 | 1 | Old | £4
 U | Una | 1 | 3 | 2 | New | £4
 Y | Yves | 2 | 1 | 3 | New | £4
+p | Pip | 3 | 1 | 1 | Old | £3
+h | Hugo | 0 | 3 | 1 | New | £2
+z | Zora | 1 | 0 | 3 | New | £2
+l | Lin | 1 | 3 | 2 | Old | £6
+g | Gus | 3 | 2 | 0 | New | £3
+b | Belle | 2 | 2 | 3 | Old | £5
 
-**Trial over deals 0–2,999.** The same `DEFAULT` player won 2,142 times on `d08a533` and 2,155 times with the new deal rule and three agency hires. Fresh cards per audition rose from 3.24 to 3.98, excluding rehearsal. The median winning score stayed at 122. A trial with the new deal rule and those three cards at the bottom of the starting deck instead produced 2,563 wins.
+**Trial over deals 0–2,999.** The same `DEFAULT` player tried each version. Fresh cards per audition exclude rehearsal.
+
+Version | Wins | Fresh cards per audition | Median winning score
+--- | ---: | ---: | ---:
+Original deal (`d08a533`) | 2,142 (71.4%) | 3.24 | 122
+Cast a star to deal again, three extra hires (`fd212b3`) | 2,155 (71.8%) | 3.98 | 122
+Six further hires, two offers rotate each week | 2,248 (74.9%) | 3.94 | 122
+
+With 20 rotating hires and one departure each week, the player saw about 15 different hires per season. With two departures it saw all 20. An earlier trial putting Celia, Una and Yves at the bottom of the starting deck produced 2,563 wins.
 
 The player chooses a complete cast before drawing more cards and never revises it in response to the draw. Run `node scripts/sim.ts --modes rep --count 3000` to check the current win count.
 

@@ -26,11 +26,15 @@ The London Evening Gazette covers each completed night, with opening reviews, re
 
 ## Repertory
 
-New games start with £26, weekly reviews and a rotating agency. Celia, Una and Yves each cost £4 and join without star billing. Festival reviews count double. [The performance](DESIGN.md#from-the-stalls) follows the cast you chose. The ending carries no extra reward.
+New games start with £26, weekly reviews and a rotating agency. The director stays on offer until signed. Four of the other 20 hires appear at a time. Two offers rotate each week, so you can see everyone by week nine. Older saves keep their original hires and rotation.
 
-**Try The Night Ferry on deal 159.** The first five cards include Rose and Bea but no pianist. Cast Bea as lead. The pianist, Dan and Felix arrive. Cast Rose in support to draw Eve, then put the pianist in the crew slot. All three new actors will be at the agency after the show.
+**Try The Night Ferry on deal 5489.** The first five cards include Rose and Bea but no pianist. Cast Bea as lead. The pianist, Dan and Felix arrive. Cast Rose in support to draw Eve, then put the pianist in the crew slot. After the show, look for Gus (£3), Belle (£5), Pip (£3) and Lin (£6) at the agency.
+
+Keep Ada and Dan in rehearsal and sign Lin. She starts as a star. At the next audition, cast her as lead in **The Honest Thief** to draw the missing stagehand and Kit. Cast Dan in support and the stagehand as crew. Hugo and Zora join the agency after the show at £2 each.
 
 The deal continues until two newly drawn stars remain uncast or the cards run out. A star who brings in more cards locks that role and the show. You can still change the other roles or pass on opening this week. [See the audition rules and playtests.](DESIGN.md#casting-stars)
+
+Festival reviews count double. [The performance](DESIGN.md#from-the-stalls) follows the cast you chose. The ending carries no extra reward.
 
 Choose **Standard** or **One star in rehearsal** for the original economy and a single deal per audition. All three modes use the same stage and audience.
 
@@ -44,7 +48,7 @@ The Pages workflow builds and tests pushes to `main` and supports a manual run. 
 
 ## Artwork
 
-The three house buttons align with the illustrated stage. The company, agency and newcomers sheets supply cast portraits. The six playbills appear in script selection and house details. Performances combine the proscenium and velvet curtain with six sets, 18 players and a foreground audience. The scenes, finales and festival sheets supply 24 still illustrations for the Gazette and scrapbook.
+The three house buttons align with the illustrated stage. Each of the 24 actors and six crew members has a card portrait. The six playbills appear in script selection and house details. Performances combine the proscenium and velvet curtain with six sets, the actors in costume and a foreground audience. The scenes, finales and festival sheets supply 24 still illustrations for the Gazette and scrapbook.
 
 The service worker caches the illustrations in `public/art/` for offline play. The production build checks the Apple touch icon, browser icon, manifest icons, launch screens and their cache entries before deployment.
 

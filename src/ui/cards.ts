@@ -5,7 +5,7 @@ import {
   drawsMore,
   fees,
   fits,
-  leaves,
+  departures,
   locked,
   market,
   names,
@@ -109,12 +109,12 @@ export function hand(s: State) {
 }
 
 export function agency(s: State) {
-  const next = leaves(s)
+  const leaving = departures(s)
   return `<div class="agency">${
     [...market(s)]
       .map((id) => {
         const signing = s.hire === id
-        const tag = signing ? 'Signed' : id === next ? 'Leaving' : ''
+        const tag = signing ? 'Signed' : leaving.includes(id) ? 'Leaving' : ''
         return card(
           s,
           id,

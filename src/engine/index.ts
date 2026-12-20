@@ -22,6 +22,12 @@ export const names: Record<string, string> = {
   C: 'Celia',
   U: 'Una',
   Y: 'Yves',
+  p: 'Pip',
+  h: 'Hugo',
+  z: 'Zora',
+  l: 'Lin',
+  g: 'Gus',
+  b: 'Belle',
   S: 'Flyman',
   Q: 'Accompanist',
 }
@@ -45,6 +51,12 @@ export const actors: Record<string, [number, number, number, string]> = {
   C: [3, 2, 1, 'Old'],
   U: [1, 3, 2, 'New'],
   Y: [2, 1, 3, 'New'],
+  p: [3, 1, 1, 'Old'],
+  h: [0, 3, 1, 'New'],
+  z: [1, 0, 3, 'New'],
+  l: [1, 3, 2, 'Old'],
+  g: [3, 2, 0, 'New'],
+  b: [2, 2, 3, 'Old'],
 }
 /** The crew slot each card can fill. The touring manager fills any. */
 export const crewOf: Record<string, string> = { H: 'H', S: 'H', P: 'P', Q: 'P', T: 'T', W: '*' }
@@ -62,15 +74,22 @@ export const fees: Record<string, number> = {
   C: 4,
   U: 4,
   Y: 4,
+  p: 3,
+  h: 2,
+  z: 2,
+  l: 6,
+  g: 3,
+  b: 5,
   S: 2,
   Q: 2,
 }
 const originalPool = 'IJVWLMNOGSQ'
 /** The director stays on offer while the other hires rotate. */
 export const REP = {
-  pool: originalPool + 'CUY',
+  pool: originalPool + 'CUYphzlgb',
   standing: 'T',
   offers: 4,
+  rotation: 2,
   festival: 2,
   buzz: 1, // extra receipts per critics' star above three
   cash: 26,
@@ -131,6 +150,7 @@ export function initial(seed: number, mode = 'standard') {
     guests: '',
     agency: 'TIJVW',
     hires: mode === 'rep' ? REP.standing + REP.pool : 'TIJVW',
+    rotation: mode === 'rep' ? REP.rotation : 0,
     offers: '',
     weekly: [] as number[],
     close: [] as string[],
@@ -148,7 +168,7 @@ export function initial(seed: number, mode = 'standard') {
     shuffle(pool, s.rng)
     s.offers = pool.slice(0, REP.offers).join('')
     s.agency = REP.standing + pool.slice(REP.offers).join('')
-    s.stars += 'G'
+    s.stars += 'Gl'
   }
   return s
 }
@@ -156,8 +176,8 @@ export type State = ReturnType<typeof initial>
 /** The hires a player can sign this week. */
 export const market = (s: State) =>
   isRep(s) ? [...REP.standing].filter((k) => s.agency.includes(k)).join('') + s.offers : s.agency
-/** In Repertory, the offer that leaves the agency at the end of this week unless signed. */
-export const leaves = (s: State) => (isRep(s) ? s.offers.slice(0, 1) : '')
+/** Earlier Repertory saves rotate just the oldest offer. */
+export const departures = (s: State) => (isRep(s) ? [...s.offers.slice(0, s.rotation ?? 1)] : [])
 /** A saved season keeps its original roster even if the agency grows. */
 export const hires = (s: State) => s.hires ?? (isRep(s) ? REP.standing + originalPool : 'TIJVW')
 export const signed = (s: State) =>
@@ -528,7 +548,10 @@ export function step(s: State, action: string) {
     return settle(s, arg)
   } else if (s.phase === 'prepare') {
     if (verb === 'hire') {
-      check(market(s).includes(arg) && s.cash >= fees[arg]!, 'Unaffordable hire.')
+      check(
+        arg.length === 1 && market(s).includes(arg) && s.cash >= fees[arg]!,
+        'Unaffordable hire.',
+      )
       s.hire = s.hire === arg ? '' : arg
       return
     }
@@ -543,7 +566,7 @@ export function step(s: State, action: string) {
       return
     }
     if (verb === 'advance') {
-      const leaving = leaves(s)
+      const leaving = departures(s)
       if (s.hire) {
         s.cash -= fees[s.hire]!
         s.agency = s.agency.replace(s.hire, '')
@@ -551,12 +574,13 @@ export function step(s: State, action: string) {
         s.pile.unshift(s.hire)
       }
       if (isRep(s)) {
-        // The longest-waiting offer leaves for the back of the list and the row refills.
+        // Only this week's marked offers rotate. Signing one spares the newer cards.
         const standing = [...s.agency].filter((k) => REP.standing.includes(k)).join('')
         let queue = [...s.agency].filter((k) => !REP.standing.includes(k)).join('')
-        if (leaving && leaving !== s.hire) {
-          queue += leaving
-          s.offers = s.offers.replace(leaving, '')
+        for (const id of leaving) {
+          if (id === s.hire) continue
+          queue += id
+          s.offers = s.offers.replace(id, '')
         }
         const fill = REP.offers - s.offers.length
         s.offers += queue.slice(0, fill)

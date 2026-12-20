@@ -1,6 +1,14 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import { initial, market, preview, signed, step, type State } from '../src/engine/index.ts'
+import {
+  departures,
+  initial,
+  market,
+  preview,
+  signed,
+  step,
+  type State,
+} from '../src/engine/index.ts'
 
 function play(s: State, ...actions: string[]) {
   for (const action of actions) step(s, action)
@@ -89,9 +97,9 @@ test('Choosing a festival guest does not deal or commit the guest', () => {
   assert.deepEqual(s, snapshot)
 })
 
-test('The new actors cost £4, enter through the agency and arrive without star billing', () => {
+test('Celia, Una and Yves cost £4 and arrive without star billing', () => {
   for (const id of 'CUY') {
-    const s = play(initial(159, 'rep'), 'call', 'settle')
+    const s = play(initial(73, 'rep'), 'call', 'settle')
     assert.ok(market(s).includes(id))
     const cash = s.cash
     play(s, 'hire:' + id, 'advance')
@@ -102,13 +110,55 @@ test('The new actors cost £4, enter through the agency and arrive without star 
   }
 })
 
+test('All six added hires appear on deal 5489 and only Lin arrives with star billing', () => {
+  for (const [id, fee] of Object.entries({ p: 3, h: 2, z: 2, l: 6, g: 3, b: 5 })) {
+    const s = play(initial(5489, 'rep'), 'call', 'settle')
+    if (!market(s).includes(id)) play(s, 'advance', 'call', 'settle')
+    assert.ok(market(s).includes(id))
+    const cash = s.cash
+    play(s, 'hire:' + id, 'advance', 'call')
+    assert.equal(s.cash, cash - fee)
+    assert.equal(signed(s), id)
+    assert.equal(s.available[0], id)
+    assert.equal(s.stars.includes(id), id === 'l')
+  }
+})
+
+test('Hiring Lin after The Night Ferry lets her draw the missing stagehand for The Honest Thief', () => {
+  const s = play(initial(5489, 'rep'), 'call', 'script:2', 'pick:B', 'pick:R', 'pick:P')
+  play(s, 'raise', 'curtain')
+  assert.equal(s.offers, 'gbpl')
+  play(s, 'hold:A', 'hold:D', 'hire:l', 'advance', 'call', 'script:0')
+  assert.equal(s.available, 'lEFAD')
+  step(s, 'pick:l')
+  assert.equal(s.committed, 'l')
+  assert.equal(s.available, 'lEFHKAD')
+  play(s, 'pick:D', 'pick:H', 'raise', 'curtain')
+  assert.equal(s.offers, 'phzQ')
+  assert.equal(s.runs[1]?.cast, 'lDH')
+})
+
+test('A saved 14-hire queue keeps its weekly single rotation', () => {
+  const s = JSON.parse(JSON.stringify(initial(0, 'rep')))
+  delete s.rotation
+  s.hires = 'TIJVWLMNOGSQCUY'
+  s.offers = 'UYMC'
+  s.agency = 'TIJVWLNOGSQ'
+  s.stars = 'RBFG'
+  assert.deepEqual(departures(s), ['U'])
+  play(s, 'call', 'settle', 'advance')
+  assert.equal(s.offers, 'YMCI')
+  assert.equal(signed(s), '')
+})
+
 test('Saves from the previous agency do not treat absent actors as signed', () => {
   const s = initial(0, 'rep')
   const old = JSON.parse(JSON.stringify(s))
   delete old.hires
   delete old.committed
-  old.agency = old.agency.replace(/[CUY]/g, '')
-  old.offers = old.offers.replace(/[CUY]/g, '')
+  delete old.rotation
+  old.agency = old.agency.replace(/[CUYphzlgb]/g, '')
+  old.offers = old.offers.replace(/[CUYphzlgb]/g, '')
   assert.equal(signed(old), '')
   play(old, 'call', 'script:2', 'pick:B')
   assert.equal(old.available, 'AHRKBPDF')

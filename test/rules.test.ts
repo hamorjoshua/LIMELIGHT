@@ -1,7 +1,16 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
-import { initial, step, preview, review, acclaim, market, leaves } from '../src/engine/index.ts'
+import {
+  initial,
+  step,
+  preview,
+  review,
+  acclaim,
+  market,
+  departures,
+  REP,
+} from '../src/engine/index.ts'
 const lines = JSON.parse(readFileSync(new URL('fixtures.json', import.meta.url), 'utf8'))
 const titles = ['Thief', 'Door', 'Ferry', 'Bell', 'Will', 'Mask']
 for (const f of lines)
@@ -111,17 +120,33 @@ test('Repertory keeps the director on offer while four other hires rotate', () =
   assert.equal(s.cash, 26)
   assert.equal(market(s).length, 5)
   assert.ok(market(s).startsWith('T'))
-  const first = leaves(s)
+  const first = departures(s)
+  assert.deepEqual(first, [...s.offers.slice(0, 2)])
   for (const a of ['call', 'settle', 'advance']) step(s, a)
-  assert.ok(!market(s).includes(first), 'the longest-waiting offer leaves')
-  assert.ok(s.agency.endsWith(first), 'and joins the back of the queue')
+  for (const id of first) assert.ok(!market(s).includes(id))
+  assert.ok(s.agency.endsWith(first.join('')), 'unsigned offers go to the back in order')
   assert.equal(s.offers.length, 4)
-  // Signing the leaving hire means nobody else leaves that week.
-  const next = leaves(s)
-  const rest = s.offers.slice(1)
+  // Signing a departing hire only sends the other marked card to the back.
+  const [other, next] = departures(s)
+  const rest = s.offers.slice(2)
   for (const a of ['call', 'settle', 'hire:' + next, 'advance']) step(s, a)
   assert.ok(s.pile[0] === next)
+  assert.ok(s.agency.endsWith(other!))
   assert.ok(s.offers.startsWith(rest))
+  assert.deepEqual([...s.agency, ...s.offers, next].sort(), [...REP.standing, ...REP.pool].sort())
+})
+test('Every rotating hire is offered by week nine, even if the player signs nobody', () => {
+  const s = initial(35, 'rep')
+  s.cash = 100
+  const seen = new Set(s.offers)
+  for (let i = 0; i < 8; i++) {
+    for (const a of ['call', 'settle', 'advance']) step(s, a)
+    for (const id of s.offers) seen.add(id)
+    assert.equal(s.offers.length, 4)
+    assert.equal(market(s)[0], 'T')
+  }
+  assert.equal(seen.size, 20)
+  assert.deepEqual(seen, new Set(REP.pool))
 })
 test('Repertory reviews every running show each week and pays for raves', () => {
   const s = initial(0, 'rep')

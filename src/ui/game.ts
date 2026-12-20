@@ -28,7 +28,7 @@ import {
   crewOf,
   market,
   signed,
-  leaves,
+  departures,
   acclaim,
   isRep,
   hires,
@@ -49,7 +49,7 @@ ${isRep(s) ? '<h3>Cast a star to deal again</h3><p>Cast a newly drawn star and k
 <h3>Festival guests</h3><p>Week 10 needs Drama 2, week 11 Song 2, week 12 Comedy 2. Guests leave the deck. You can replace shows during the festival if the new production also sells out.</p>
 ${
   isRep(s)
-    ? `<h3>Rotating agency</h3><p>The director stays on offer until signed. The longest-waiting of four other hires goes to the back of the queue unless signed. The flyman crews the Lantern, the accompanist crews the Lyric and Gloria arrives a star.</p>`
+    ? `<h3>Rotating agency</h3><p>The director stays on offer until signed. The ${s.rotation === 2 ? 'two oldest offers go' : 'oldest offer goes'} to the back of the queue unless signed. The flyman crews the Lantern and the accompanist crews the Lyric. ${hires(s).includes('l') ? 'Gloria and Lin arrive as stars.' : 'Gloria arrives as a star.'}</p>`
     : ''
 }`
 const person = (s: State, id: string) => {
@@ -139,10 +139,11 @@ function panel(s: State) {
     )
   }
   if (s.phase === 'prepare') {
+    const leaving = departures(s)
     return (
       head('After the show', 'Prepare next week', s.last) +
       `<p class="hold-hint">Choose up to two cards in rehearsal to keep for the next audition. ${s.mode === 'one' ? 'One star maximum.' : ''}</p>
-  <h3>Agency</h3><p>Sign one hire for the top of your deck or save the money.${leaves(s) ? ` <b>${names[leaves(s)]}</b> leaves after this week unless signed.` : ''}</p>
+  <h3>Agency</h3><p>Sign one hire for the top of your deck or save the money.${leaving.length ? ` <b>${leaving.map((id) => names[id]).join(' and ')}</b> ${leaving.length === 1 ? 'leaves' : 'leave'} after this week unless signed.` : ''}</p>
   ${agency(s)}
   <div class="actions">${go('advance', `Week ${s.week + 1} · £${s.cash - (fees[s.hire] || 0)}`)}</div>`
     )
