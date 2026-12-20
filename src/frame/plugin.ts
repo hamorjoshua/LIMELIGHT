@@ -8,8 +8,7 @@ type Config = {
   shortName: string
   cachePrefix: string
   theme: string
-  background: string
-  bar: string
+  paper: string
 }
 export function frame(config: Config): Plugin {
   const data = {
@@ -20,7 +19,7 @@ export function frame(config: Config): Plugin {
     display: 'standalone',
     orientation: 'portrait',
     theme_color: config.theme,
-    background_color: config.background,
+    background_color: config.theme,
     icons: ['icon-192', 'icon-512', 'maskable-512'].map((s) => {
       const n = s.split('-')[1]
       return {
@@ -52,7 +51,7 @@ export function frame(config: Config): Plugin {
         `<title>${config.name}</title>
  <meta name="apple-mobile-web-app-title" content="${config.shortName}">
  <meta name="theme-color" content="${config.theme}">
- <style>:root{--bar:${config.bar};--paper:${config.background}}</style>
+ <style>:root{--bar:${config.theme};--paper:${config.paper};background:var(--bar)}</style>
  ${launch}</head>`,
       )
     },

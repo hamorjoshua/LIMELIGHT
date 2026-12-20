@@ -8,8 +8,7 @@ export default defineConfig({
       shortName: 'Limelight',
       cachePrefix: 'limelight',
       theme: '#341425',
-      background: '#f7ead0',
-      bar: '#341425',
+      paper: '#f7ead0',
     }),
   ],
 })

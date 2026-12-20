@@ -15,7 +15,7 @@ body {
 }
 #app {
   min-height: 100dvh;
-  background: var(--paper);
+  background: var(--bar);
   padding: var(--t) var(--r) var(--b) var(--l);
 }
 header {
@@ -83,9 +83,10 @@ a {
   #app > header {
     flex: none;
   }
-  @media (orientation: portrait) {
-    header {
-      padding-top: 28px;
-    }
+}
+/* The app already clears the safe area. Leave room for the status bar fade below it. */
+@media (orientation: portrait) and (max-width: 550px) {
+  #app > header {
+    padding-top: min(18px, var(--t));
   }
 }

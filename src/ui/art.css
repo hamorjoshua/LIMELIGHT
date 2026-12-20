@@ -15,9 +15,6 @@
   --gilt: #f1c57f;
   --white: #fff9e9;
 }
-body {
-  background: var(--paper);
-}
 main {
   background-color: var(--paper);
   background-image:
