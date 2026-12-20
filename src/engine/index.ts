@@ -194,7 +194,17 @@ export function clipping(s: State, actor: string, role: number) {
   )
 }
 
-/** Both the cue card and the actual settlement use this offer. */
+/** The stronger performance gets the final exchange. Ties stay with the lead.
+ * This is staging only. It never changes the previewed bill or consumes a draw. */
+export function performance(bill: Bill): Cue {
+  if (bill.direction) return bill.direction.cue
+  const p = scripts[bill.id]!
+  const lead = Number(actors[bill.cast[0]!]![p.lead])
+  const support = Number(actors[bill.cast[1]!]![p.support])
+  return support > lead ? 'support' : 'lead'
+}
+
+/** Retained for the directed simulations and replays from the previous edition. */
 export function direction(s: State, bill: Bill, cue: Cue): Direction {
   const p = scripts[bill.id]!
   const promoted = bill.sold && !s.stars.includes(bill.cast[0]!)
@@ -294,6 +304,14 @@ function settle(s: State, cue?: Cue) {
   s.history ??= [...s.runs]
   const { gross, cost, net } = balance(s, bill)
   if (bill && cue) bill.direction = direction(s, bill, cue)
+  else if (bill && s.phase === 'direct') {
+    bill.direction = {
+      cue: performance(bill),
+      promoted: bill.sold && !s.stars.includes(bill.cast[0]!),
+      reward: 'none',
+      amount: 0,
+    }
+  }
   const bonus = bill?.direction
   const encore = bonus?.reward === 'encore' ? bonus.amount : 0
   const ovation = bonus?.reward === 'ovation' ? bonus.amount : 0
@@ -347,7 +365,7 @@ function settle(s: State, cue?: Cue) {
   s.log.push(
     `Week ${s.week} · ${bill ? scripts[bill.id]!.name + ' opened at ' + bill.appeal + ' appeal' : 'No premiere'}${s.guest ? ' · Guest ' + names[s.guest] : ''}. ${s.last}. Balance £${s.cash}.`,
   )
-  if (bill && bonus) {
+  if (bill && cue && bonus) {
     const focus = names[bill.cast[bonus.cue === 'lead' ? 0 : 1]!]
     const reward =
       bonus.reward === 'notice'
@@ -441,7 +459,8 @@ export function step(s: State, action: string) {
     // Passing and the original, undirected replay / simulation controls.
     if (verb === 'settle') return settle(s)
   } else if (s.phase === 'direct') {
-    check(verb === 'cue' && (arg === 'lead' || arg === 'support'), 'Choose a direction.')
+    if (verb === 'curtain') return settle(s)
+    check(verb === 'cue' && (arg === 'lead' || arg === 'support'), 'Lower the curtain.')
     return settle(s, arg)
   } else if (s.phase === 'prepare') {
     if (verb === 'hire') {

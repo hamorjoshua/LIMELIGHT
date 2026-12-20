@@ -2,7 +2,6 @@
  * In stage directions and reviews, ~ is the lead and ^ the supporting player. */
 export type Line = [0 | 1, string]
 type Beat = {
-  prompt: string
   lines: Line[]
   business: string
   chemistry: string
@@ -26,7 +25,6 @@ export const plays: Play[] = [
     ],
     pause: '^ reaches for the necklace. It’s gone. A ripple of laughter.',
     lead: {
-      prompt: 'Bring the light down to a single pearl.',
       lines: [
         [1, 'And what else have you come to return?'],
         [0, 'The ten years my father served for stealing them.'],
@@ -38,7 +36,6 @@ export const plays: Play[] = [
         'Tonight someone in the front row caught the loose pearl. ~ closed their fingers over it.',
     },
     support: {
-      prompt: 'Let the hostess play to the gallery.',
       lines: [
         [1, 'You’ll have to come back on Thursday.'],
         [0, 'Why Thursday?'],
@@ -61,7 +58,6 @@ export const plays: Play[] = [
     ],
     pause: 'A wet top hat sails out of number four.',
     lead: {
-      prompt: 'Send the bridegroom back in with the hat.',
       lines: [
         [0, 'Your hat, Your Worship.'],
         [1, 'What did he say?'],
@@ -74,7 +70,6 @@ export const plays: Play[] = [
         'The dog missed its entrance. ~ returned with a dripping lead and a perfectly straight face.',
     },
     support: {
-      prompt: 'Give the honeymooner all four keys.',
       lines: [
         [1, 'I’ve found our room!'],
         [0, 'How can you tell?'],
@@ -96,7 +91,6 @@ export const plays: Play[] = [
     ],
     pause: 'The ferry whistle gives ~ the first note.',
     lead: {
-      prompt: 'Let the song carry across the water.',
       lines: [
         [0, 'Take my coat across the sea,'],
         [0, 'Leave the lining here with me.'],
@@ -107,7 +101,6 @@ export const plays: Play[] = [
       return: 'A little voice in the gods took the last line. ~ waited for it to finish.',
     },
     support: {
-      prompt: 'Have the porter read the luggage label.',
       lines: [
         [1, 'A ticket to Calais, a trunk for Bombay…'],
         [0, 'And the owner?'],
@@ -128,7 +121,6 @@ export const plays: Play[] = [
     ],
     pause: 'The rope tightens. A swallow darts through the tower.',
     lead: {
-      prompt: 'Sing the hour instead of striking it.',
       lines: [
         [0, 'Slow, little sun, on the rim of the hill,'],
         [0, 'One foot on the road and a mile to go still.'],
@@ -140,7 +132,6 @@ export const plays: Play[] = [
         'A child in the stalls called out that the horse was safe. ~ sang the last verse to that child.',
     },
     support: {
-      prompt: 'Let the keeper decide who pays for the delay.',
       lines: [
         [1, 'Go down. Open the gate.'],
         [0, 'They’ll hang the keeper.'],
@@ -163,7 +154,6 @@ export const plays: Play[] = [
     ],
     pause: 'A second envelope slides out. No name. No address.',
     lead: {
-      prompt: 'Let the heir read the letter by candlelight.',
       lines: [
         [0, 'My dear child…'],
         [1, 'Is that all?'],
@@ -176,7 +166,6 @@ export const plays: Play[] = [
         'The letter was blank tonight. ~ looked at the page for a long time before reading it from memory.',
     },
     support: {
-      prompt: 'Give the solicitor the unfinished codicil.',
       lines: [
         [1, 'I was to burn this if you came home.'],
         [0, 'And if I didn’t?'],
@@ -197,7 +186,6 @@ export const plays: Play[] = [
     ],
     pause: 'The orchestra stops. One couple keeps turning.',
     lead: {
-      prompt: 'Unmask the stranger in full view.',
       lines: [
         [0, 'I waited seven years for this dance.'],
         [1, 'And now?'],
@@ -210,7 +198,6 @@ export const plays: Play[] = [
         'The orchestra tried to come in early. ~ held up one finger and the whole pit obeyed.',
     },
     support: {
-      prompt: 'Let the partner make a scandal.',
       lines: [
         [1, 'Have we met before?'],
         [0, 'At my wedding.'],

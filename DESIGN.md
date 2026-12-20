@@ -8,7 +8,7 @@ Solo · Portrait iPhone · 12 weekly turns · Target 15–25 minutes
 
 You close a play and its cast returns to the discard. If both stars appear before the director, the audition ends without him. Would you pay £5 for a touring manager to guarantee the next opening?
 
-**Start here.** The app opens in [Repertory](#repertory). Try [directing the first scene](#directing-an-opening). The following paper rules describe Standard. Play the [original season](#a-season-you-can-replay) to learn the company. Try [the Crown replacement](#the-crown-replacement) to see how a production can change during the festival. Both use the same rules. [One star in rehearsal](#one-star-in-rehearsal) is a separate experiment.
+**Start here.** The app opens in [Repertory](#repertory). Watch [the first scene](#from-the-stalls). The following paper rules describe Standard. Play the [original season](#a-season-you-can-replay) to learn the company. Try [the Crown replacement](#the-crown-replacement) to see how a production can change during the festival. Both use the same rules. [One star in rehearsal](#one-star-in-rehearsal) is a separate experiment.
 
 [Setup](#the-company) · [Weekly turn](#one-week) · [Shuffle trials](#shuffle-trials)
 
@@ -254,7 +254,7 @@ under 115 | A respectable season
 
 ### How the original Repertory season was balanced
 
-These measurements predate the directing rewards. Run the simulator without `--direction` to use those rules.
+Run the simulator without `--direction` to use the current rules and reproduce these measurements.
 
 `npm run sim` plays seeded seasons with one heuristic player. The player has five strategy settings: when each house's festival run may open, how long to keep a run whose fees exceed its takings, the cash kept back after hiring, when to sign actors, and whether to buy extra hires. The search tunes those settings separately for each rule set on seeds 10,000–10,299, then reports seeds 0–2,999. The comparison is between rules, not between players. A human who plans like the replays above can do better than this player.
 
@@ -274,14 +274,18 @@ Keep runs for notices | 61.1% | 119 | 126 | 20.6
 Buy extra hires | 62.6% | 113 | 121 | 18.8
 Both | 57.1% | 117 | 127 | 20.0
 
-### Directing an opening
+### From the stalls
 
-The weekly payoff starts at the first audition. The player sees why a cast works, directs the last exchange, and gets a review that remembers the people involved. All six plays have two written endings and a shared-school moment for each ending. Dialogue, illustrations, reaction and review are still pages. Nothing advances on a timer.
+The player makes the last decision at casting. Each play has two endings. Compare each actor’s rating in the role they were given. The higher rating gets the final exchange, with ties going to the lead. A shared school gives the pair an extra moment together. The ending has no effect on cash, score or future draws.
 
 1. **Cast.** Suggest cast looks only at the visible hand and rehearsal. It proposes a high-appeal cast while leaving an eligible festival guest free. Adjust the bill before committing.
 2. **Raise the curtain.** This locks the cast and guest. The player can leave and resume here. No additional card is drawn. The proposed appeal, sellout and promotion are fixed.
-3. **Cue a performer.** Read both offers. Choose one to settle exactly once. Standard and One star use the original ledger regardless of direction. Repertory applies the following rewards.
-4. **Read the Gazette.** Each completed night goes in the season scrapbook. Continuing performances get a shorter dispatch. Festival guests get individual appearances. A failed festival check ends the game before settlement.
+3. **Lower the curtain.** An opening settles here. The audience responds to the existing one-to-five-star rating, then the Gazette’s review appears on the velvet. A continuing run gets a shorter scene and keeps its opening review. When all houses are dark, go straight to the ghost light in the Gazette.
+4. **Read the Gazette.** Each completed night goes in the season scrapbook. Festival guests get individual appearances. A failed festival check ends the game before settlement.
+
+### Earlier directing experiment
+
+An earlier version let the player choose the ending after casting. The simulator retains both options for the trials below. Old saves keep any notices already earned. The following rewards applied only in Repertory.
 
 Choice | Repertory reward
 --- | ---

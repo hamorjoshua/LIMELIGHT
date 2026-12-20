@@ -64,57 +64,6 @@
     radial-gradient(ellipse at 48% 18%, #682138, transparent 75%),
     repeating-linear-gradient(90deg, #220e16, #35101f 26px, #280914 55px);
 }
-.spread,
-.edition {
-  flex: 0 0 auto;
-  width: 100%;
-  max-width: 1040px;
-  margin: auto;
-  color: var(--ink);
-  box-shadow: 0 12px 40px #12030980;
-}
-.spread {
-  display: grid;
-  grid-template-columns: 1.34fr 1fr;
-  border: 1px solid #c48e49;
-  outline: 1px solid #c48e4977;
-  outline-offset: 4px;
-  background: #250d19;
-}
-.script-page {
-  padding: clamp(16px, 2.2vw, 34px);
-  color: var(--white);
-  background: radial-gradient(ellipse at top, #5e1929, transparent 80%);
-  min-width: 0;
-}
-.folio-tag,
-.kicker {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  justify-content: center;
-  color: var(--gold);
-  letter-spacing: 0.19em;
-  text-align: center;
-}
-.kicker {
-  color: var(--accent);
-}
-.folio-tag::before,
-.folio-tag::after,
-.kicker::before,
-.kicker::after {
-  content: '';
-  flex: 1;
-  height: 1px;
-  background: currentColor;
-  opacity: 0.5;
-}
-.script-page h2 {
-  text-align: center;
-  font-size: clamp(2rem, 3.3vw, 3rem);
-  margin: 8px 0 16px;
-}
 .scenes {
   --sheet: url('/art/scenes.webp');
 }
@@ -174,90 +123,6 @@
   color: var(--gold);
   margin-bottom: 4px;
 }
-.desk,
-.edition {
-  padding: clamp(20px, 2.4vw, 36px);
-  background: var(--stock);
-  min-width: 0;
-}
-.desk {
-  box-shadow:
-    inset 0 0 0 5px #efdaba,
-    inset 0 0 0 6px #ae7e45;
-  display: flex;
-  flex-direction: column;
-  justify-content: center;
-  gap: 14px;
-}
-.desk h3 {
-  text-align: center;
-  font-size: clamp(1.4rem, 2.3vw, 2.1rem);
-  margin-bottom: 4px;
-}
-.cue-card {
-  display: block;
-  width: 100%;
-  text-align: left;
-  padding: 14px;
-  background: #fffaf0;
-}
-button.cue-card:hover,
-button.cue-card:focus-visible {
-  border-color: var(--accent);
-  box-shadow: 0 0 0 1px var(--accent);
-}
-.player {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-}
-.player .face {
-  width: 56px;
-}
-.player small {
-  color: var(--accent);
-  margin: 0 0 3px;
-  font-weight: 750;
-}
-.player strong {
-  font:
-    620 1.32rem/1.1 Display,
-    serif;
-  letter-spacing: -0.025em;
-}
-.arrow {
-  font-size: 1.8rem;
-  color: var(--accent);
-  margin-left: auto;
-}
-.prompt,
-.prize,
-.cue-card .bad {
-  display: block;
-  margin-top: 10px;
-  font-weight: 540;
-  line-height: 1.35;
-}
-.prize {
-  border-top: 1px dashed #b89666;
-  padding-top: 9px;
-  color: #225341;
-  font-size: 0.9rem;
-}
-.prize b {
-  margin-right: 4px;
-}
-.hint {
-  text-align: center;
-  font-size: 0.86rem;
-}
-.bows .poster {
-  max-width: 165px;
-  margin: 0 auto;
-}
-.bows .still {
-  margin: 0;
-}
 .reaction {
   font:
     480 1.18rem/1.48 Display,
@@ -266,7 +131,14 @@ button.cue-card:focus-visible {
 }
 /* Gazette */
 .edition {
+  flex: 0 0 auto;
+  width: 100%;
   max-width: 910px;
+  min-width: 0;
+  margin: auto;
+  padding: clamp(20px, 2.4vw, 36px);
+  box-shadow: 0 12px 40px #12030980;
+  background: var(--stock);
   background-color: #f7efd8;
   color: #291e19;
   border: 1px solid #b79565;
@@ -503,20 +375,11 @@ article .dateline small:last-child {
   #folio {
     padding: 10px;
   }
-  .spread,
   .columns {
     display: block;
   }
-  .spread,
   .edition {
     max-width: 520px;
-  }
-  .script-page {
-    padding: 16px 16px 10px;
-  }
-  .script-page h2 {
-    font-size: 1.85rem;
-    margin-bottom: 9px;
   }
   .speech {
     font-size: 1.05rem;
@@ -529,28 +392,6 @@ article .dateline small:last-child {
   .aside {
     margin: 9px 0 6px;
     font-size: 0.96rem;
-  }
-  .desk {
-    gap: 10px;
-    padding: 16px;
-  }
-  .desk h3 {
-    margin: 0;
-    font-size: 1.5rem;
-  }
-  .cue-card {
-    padding: 10px;
-  }
-  .player .face {
-    width: 44px;
-  }
-  .player strong {
-    font-size: 1.17rem;
-  }
-  .prize,
-  .prompt {
-    font-size: 0.88rem;
-    margin-top: 7px;
   }
   .books {
     border: none;
@@ -575,57 +416,6 @@ article .dateline small:last-child {
   }
   .credits div {
     font-size: 0.94rem;
-  }
-}
-@media (max-width: 760px) {
-  .desk:not(.bows) {
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 8px;
-    padding: 14px;
-  }
-  .desk :is(.kicker, h3, .hint) {
-    grid-column: 1/-1;
-  }
-  .cue-card {
-    display: flex;
-    flex-direction: column;
-    align-items: start;
-    padding: 9px;
-  }
-  .player {
-    flex-direction: column;
-    align-items: start;
-    gap: 6px;
-  }
-  .player .face {
-    width: 40px;
-  }
-  .player small {
-    font-size: 0.72rem;
-  }
-  .player strong {
-    font-size: 1.05rem;
-  }
-  .prompt,
-  .prize {
-    font-size: 0.84rem;
-  }
-  .prompt {
-    margin-bottom: 8px;
-  }
-  .prize {
-    margin-top: auto;
-  }
-  .prize b {
-    display: block;
-    margin: 0 0 3px;
-  }
-  .arrow {
-    display: none;
-  }
-  .hint {
-    font-size: 0.76rem;
   }
 }
 .mast {

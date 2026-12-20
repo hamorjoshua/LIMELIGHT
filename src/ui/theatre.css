@@ -1,0 +1,390 @@
+/* Keep the viewpoint in the stalls fixed through both halves of the night. */
+#folio:has(.performance) {
+  padding: clamp(12px, min(2.3vw, 3dvh), 36px);
+  background: radial-gradient(ellipse at 45% 32%, #571c28, #240a16 66%, #170811);
+}
+.performance {
+  width: 100%;
+  max-width: clamp(890px, 150dvh + 80px, 1340px);
+  margin: auto;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) clamp(340px, 32%, 415px);
+  grid-template-rows: auto minmax(min(530px, 100dvh - 215px), 1fr);
+  gap: clamp(16px, min(2.4vw, 3dvh), 38px);
+  align-items: center;
+  color: var(--white);
+}
+.play-title {
+  text-align: center;
+  grid-column: 1 / -1;
+}
+.play-title small {
+  color: #efc27e;
+  letter-spacing: 0.19em;
+}
+.play-title h2 {
+  margin-top: 6px;
+  font-size: clamp(2.1rem, min(4.1vw, 6.35dvh), 3.9rem);
+  font-weight: 520;
+  color: #fff0d1;
+}
+.auditorium {
+  flex: none;
+  position: relative;
+  isolation: isolate;
+  container-type: inline-size;
+  width: 100%;
+  aspect-ratio: 3/2;
+  background: #491222 url('/art/proscenium.webp') center / 100% 100%;
+  overflow: hidden;
+  box-shadow:
+    0 0 0 1px #bc8946,
+    0 0 0 4px #29121b,
+    0 0 0 5px #936037,
+    0 22px 54px #13050dcc;
+}
+.stage-description {
+  position: absolute;
+  clip-path: inset(50%);
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+}
+/* The top edge follows the seven swags of the fixed pelmet. */
+.apron {
+  position: absolute;
+  inset: 15.3% 5.6% 22.45%;
+  overflow: hidden;
+  clip-path: polygon(
+    0 0,
+    3% 5.6%,
+    6.6% 8.3%,
+    10% 6%,
+    13.2% 0,
+    16.5% 5.6%,
+    20% 8.3%,
+    23.5% 6%,
+    27% 0,
+    30.6% 5.6%,
+    34.6% 8.3%,
+    38.4% 6%,
+    42.2% 0,
+    46% 5.6%,
+    50% 8.3%,
+    54% 6%,
+    57.8% 0,
+    61.6% 5.6%,
+    65.4% 8.3%,
+    69.4% 6%,
+    73% 0,
+    76.5% 5.6%,
+    80% 8.3%,
+    83.5% 6%,
+    86.8% 0,
+    90% 6%,
+    93.4% 8.3%,
+    97% 5.6%,
+    100% 0,
+    100% 100%,
+    0 100%
+  );
+}
+.scenery,
+.velvet {
+  position: absolute;
+  inset: 0;
+}
+.scenery {
+  background: #20101c url('/art/sets.webp') no-repeat 0 0 / 200% 300%;
+  box-shadow:
+    inset 0 3cqw 4cqw #220b14cf,
+    inset 0 -1cqw 3cqw #13030b66;
+}
+.figure {
+  display: block;
+  position: absolute;
+  height: 77%;
+  aspect-ratio: 2/3;
+  bottom: 1%;
+  left: 22%;
+  background: url('/art/players.webp') no-repeat 0 0 / 500% 300%;
+  filter: drop-shadow(0.4cqw 0.35cqw 0.35cqw #210813a1);
+}
+.figure + .figure {
+  left: auto;
+  right: 22%;
+  transform: scaleX(-1);
+}
+.figure::before {
+  content: '';
+  position: absolute;
+  inset: 94% 15% -1%;
+  background: radial-gradient(ellipse closest-side, #1b0617ac, transparent);
+  z-index: -1;
+}
+/* Same coordinates as the closed house, cropped to the moving drop. */
+.velvet {
+  background: #720c1d url('/art/proscenium.webp') 50% 40.53% / 112.62% 160.64%;
+  box-shadow: 0 0.8cqw 1.1cqw #19071066;
+}
+.stalls {
+  position: absolute;
+  inset: auto 0 0;
+  aspect-ratio: 1254 / 228;
+  background: url('/art/audience.webp') no-repeat 50% var(--row) / 100% 600%;
+}
+.waiting {
+  filter: brightness(0.71);
+}
+.critique {
+  position: absolute;
+  inset: 20% 6% 23%;
+  padding: 0 8%;
+  background: radial-gradient(ellipse closest-side, #26000cc9, #32010a93 72%, transparent 120%);
+  text-shadow:
+    0 0.2cqw 0.5cqw #1a030a,
+    0 0 1.2cqw #240411;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 1.6cqw;
+  text-align: center;
+}
+.critique .review {
+  color: #ffda79;
+  font-size: 4.55cqw;
+  line-height: 1;
+  letter-spacing: 0.14em;
+  padding-left: 0.14em;
+}
+.critique .review span {
+  opacity: 0.38;
+}
+.critique blockquote {
+  margin: 0;
+  font:
+    italic 530 3.85cqw/1.16 Display,
+    Georgia,
+    serif;
+  text-wrap: balance;
+  color: #fff7dc;
+}
+.critique cite {
+  font:
+    750 1.62cqw/1.4 Body,
+    sans-serif;
+  text-transform: uppercase;
+  letter-spacing: 0.16em;
+  color: #ffdb9c;
+}
+.programme {
+  color: var(--ink);
+  padding: clamp(20px, 2vw, 32px);
+  background: var(--stock);
+  box-shadow:
+    0 12px 36px #13050d85,
+    inset 0 0 0 5px #f7e5c7,
+    inset 0 0 0 6px #bd9154;
+}
+.programme .aside {
+  font-size: 1.03rem;
+  color: #6e432d;
+  margin: 0.8em 0;
+}
+.programme .aside:first-child {
+  margin-top: 0;
+}
+.programme .speech {
+  display: block;
+  margin: 0.55em 0;
+  font-size: 1.12rem;
+}
+.programme .speech .face {
+  display: none;
+}
+.programme .speech small {
+  display: inline;
+  color: var(--accent);
+  font-size: 0.72rem;
+  margin-right: 0.7em;
+}
+.programme .chemistry {
+  border: 0;
+  border-top: 1px solid #ad804c85;
+  padding: 10px 0 0;
+  color: var(--ink);
+  font:
+    italic 500 1rem/1.4 Display,
+    serif;
+}
+.programme .chemistry small {
+  color: #82503b;
+  font:
+    800 0.66rem/1.4 Body,
+    sans-serif;
+}
+.programme .kicker {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  color: var(--accent);
+  letter-spacing: 0.18em;
+}
+.programme .kicker::before,
+.programme .kicker::after {
+  content: '';
+  flex: 1;
+  height: 1px;
+  background: currentColor;
+  opacity: 0.5;
+}
+.programme h3 {
+  margin: 9px 0;
+  font-size: clamp(1.65rem, 2.4vw, 2.2rem);
+  text-align: center;
+}
+.programme .reaction {
+  text-align: center;
+  font-size: 1.1rem;
+  color: var(--ink);
+}
+.programme .credits {
+  padding: 14px 0 0;
+  margin-top: 16px;
+  border-top: 1px solid #98664277;
+}
+.programme .credits .face {
+  width: min(80%, 62px);
+  border-radius: 3px;
+}
+.programme .actions {
+  margin-top: 20px;
+}
+.programme .actions .link {
+  flex: none;
+  color: var(--accent);
+}
+@media (max-width: 939px) {
+  #folio:has(.performance) {
+    padding: 14px 12px;
+  }
+  .performance {
+    max-width: min(640px, 68dvh);
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    margin: 0 auto;
+    flex: none;
+  }
+  .play-title small {
+    letter-spacing: 0.1em;
+    font-size: 0.67rem;
+  }
+  .play-title h2 {
+    margin-top: 4px;
+  }
+  .critique cite {
+    font-size: 2.15cqw;
+  }
+  .critique blockquote {
+    font-size: 4.18cqw;
+  }
+}
+@media (max-width: 1200px), (max-height: 800px) {
+  .programme {
+    width: 100%;
+    padding: 16px;
+  }
+  .programme .speech,
+  .programme .aside {
+    margin: 5px 0;
+    font-size: 1rem;
+    line-height: 1.26;
+  }
+  .programme .chemistry {
+    font-size: 0.96rem;
+    margin-top: 10px;
+    padding-top: 8px;
+  }
+  .programme .actions {
+    margin-top: 12px;
+  }
+}
+@media (max-height: 520px) and (orientation: landscape) {
+  .performance {
+    max-width: 100%;
+    display: grid;
+    align-items: start;
+    grid-template-columns: minmax(0, 1.25fr) minmax(265px, 1fr);
+    grid-template-rows: auto 1fr;
+  }
+  .play-title {
+    grid-column: 2;
+  }
+  .play-title h2 {
+    font-size: 1.8rem;
+  }
+  .auditorium {
+    grid-row: 1 / 3;
+    position: sticky;
+    top: 5px;
+    max-width: max(260px, 150dvh - 135px);
+    justify-self: center;
+  }
+}
+.playing .velvet {
+  transform: translateY(-102%);
+}
+.curtain-call .waiting {
+  opacity: 0;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .playing .velvet {
+    animation: raise 1.15s 0.65s cubic-bezier(0.46, 0.02, 0.24, 1) backwards;
+  }
+  .playing .waiting {
+    animation: dim 1.05s backwards;
+  }
+  .curtain-call .velvet {
+    animation: lower 0.95s cubic-bezier(0.6, 0.06, 0.4, 1) backwards;
+  }
+  .curtain-call .waiting {
+    animation: vacate 0.36s 0.92s backwards;
+  }
+  .curtain-call .reception {
+    animation: reveal 0.36s 0.92s backwards;
+  }
+  .curtain-call .programme {
+    animation: reveal 0.45s 0.92s backwards;
+  }
+  .curtain-call .critique {
+    animation: reveal 0.65s 1.34s backwards;
+  }
+}
+@keyframes raise {
+  from {
+    transform: translateY(0);
+  }
+}
+@keyframes lower {
+  from {
+    transform: translateY(-102%);
+  }
+}
+@keyframes dim {
+  from {
+    filter: brightness(1.15);
+  }
+}
+@keyframes vacate {
+  from {
+    opacity: 1;
+  }
+}
+@keyframes reveal {
+  from {
+    opacity: 0;
+    visibility: hidden;
+  }
+}

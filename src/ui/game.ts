@@ -1,8 +1,9 @@
 import { mount, stat, head, btn, go, row, sign, money } from './session.ts'
 import { board, details, poster, portrait } from './art.ts'
-import { page, ending, stars, face, scrapbook } from './reveal.ts'
+import { page, ending, face, scrapbook } from './reveal.ts'
 import './art.css'
 import './reveal.css'
+import './theatre.css'
 import {
   initial,
   step,
@@ -16,11 +17,9 @@ import {
   runAt,
   eligible,
   preview,
-  review,
   bestCast,
   clipping,
   specialNotices,
-  direction,
   balance,
   rent,
   fits,
@@ -40,13 +39,12 @@ const rules = (
 <h3>Pay £2 to open one show</h3><p>Choose a script, then assign a lead, support and crew. A dash prevents casting in that role. Add matching ratings, one point for the same school and one per existing star. Meet the target to sell out. A successful lead becomes a permanent star for future productions. The touring manager fills any crew slot.</p>
 <h3>Balance the books</h3><p>Earn £2 per running production, another £2 for a sellout and £1 per star at opening. Pay £5 overhead plus each show's age fee. The first six weeks cost £0, £1, £3, £6, £10 and £15. The increase grows by £1 each week. A negative balance loses.</p>
 <h3>Prepare</h3><p>Sign up to one hire for the next draw. Hold up to two cards. In the one-star variant only one held card may be a star. Everyone else goes to discard.</p>
-<h3>Raise the curtain</h3><p>Lock your cast, read the scene and choose who takes the spotlight. Your choice changes the ending. Two players from the same school get an extra moment together. Read every issue of the Gazette in the scrapbook.</p>
-<h3>Critics’ notices</h3><p>Meeting the target earns three stars. Each point above or below adjusts the review by one, from one to five. ${isRep(s) ? 'Every running show scores weekly. In weeks 10–12 reviews count double. Each star above three also brings £1 extra every week. A lost season scores zero.' : 'Only the three festival nights count towards your score. Direction and reviews do not change cash, appeal or future casts.'}</p>
+<h3>Raise the curtain</h3><p>Raising the curtain locks your cast. The actor with the higher rating in their role takes the final exchange. Ties go to the lead. Players from the same school share an extra moment. Lower the curtain to see the audience and the review. The scrapbook keeps every issue of the Gazette.</p>
+<h3>Critics’ notices</h3><p>Meeting the target earns three stars. Each point above or below adjusts the review by one, from one to five. ${isRep(s) ? 'Every running show scores weekly. In weeks 10–12 reviews count double. Each star above three also brings £1 extra every week. A lost season scores zero.' : 'Only the three festival nights count towards your score. Reviews do not change cash, appeal or future casts.'}</p>
 <h3>Festival guests</h3><p>Week 10 needs Drama 2, week 11 Song 2, week 12 Comedy 2. Guests leave the deck. You can replace shows during the festival if the new production also sells out.</p>
 ${
   isRep(s)
-    ? `<h3>Directing in Repertory</h3><p>Spotlight a newly promoted lead to earn +1 appeal on their next lead in the same discipline, if a matching script and another week remain. Otherwise, spotlighting the lead earns 2 season points for a sellout or 1 for a smaller audience. These points are never doubled. Spotlight support for £1 now, or £2 for a sellout with a rating of 3 in the supporting role. These choices leave the current run’s billing intact.</p>
-<h3>Rotating agency</h3><p>The director stays on offer until signed. The longest-waiting of four other hires goes to the back of the queue unless signed. The flyman crews the Lantern, the accompanist crews the Lyric and Gloria arrives a star.</p>`
+    ? `<h3>Rotating agency</h3><p>The director stays on offer until signed. The longest-waiting of four other hires goes to the back of the queue unless signed. The flyman crews the Lantern, the accompanist crews the Lyric and Gloria arrives a star.</p>`
     : ''
 }`
 const person = (s: State, id: string) => {
@@ -98,7 +96,7 @@ function panel(s: State) {
         : s.week === 1
           ? `<div class="opening">
           ${poster(0)}<div><small>Suggested opening</small><h3>The Honest Thief</h3>
-          <p>Cast Ada opposite Rose at the Lantern. You’ll direct their final scene.</p>
+          <p>Cast Ada opposite Rose at the Lantern. Take your seat for opening night.</p>
           <div class="faces">${face('A')}${face('R')}${face('H')}<span>Ada · Rose<br>Stagehand</span></div></div></div>`
           : '<p class="note">All three houses are dark. Opening tonight costs £2.</p>') +
       row('Balance if you pass', money(s.cash + value)) +
@@ -134,13 +132,11 @@ function panel(s: State) {
     s.week >= 10 &&
     (s.runs.length + Number(!!b) < 3 || s.runs.some((x) => !x.sold) || (b && !b.sold) || !s.guest)
   const cash = s.cash + balance(s, b).net
-  const rescue = b && direction(s, b, 'support')
-  const doomed = cash + (rescue?.reward === 'encore' ? rescue.amount : 0) < 0
+  const guests = [...s.available].filter((c) => eligible(s, c) && !s.cast.includes(c))
+  const needsGuest = s.week >= 10 && !s.guest && guests.length > 0
   const warning =
     cash < 0 && !fail
-      ? doomed
-        ? 'This bill leaves the company insolvent.'
-        : 'Only the supporting player’s bonus can cover the shortfall.'
+      ? 'This bill leaves the company insolvent.'
       : fail
         ? !s.guest
           ? 'Choose a qualified guest before you settle.'
@@ -200,7 +196,7 @@ function panel(s: State) {
         partner = actors[b.cast[1]!]!
       const fame = [...b.cast].filter((k) => s.stars.includes(k)).length
       out += `<div class="note">
-        <b>${b.sold ? 'Sellout' : 'Below target'} · Appeal ${b.appeal} / ${p.target}</b> · ${stars(review(b))}<br>
+        <b>${b.sold ? 'Sellout' : 'Below target'} · Appeal ${b.appeal} / ${p.target}</b><br>
         ${a[p.lead]} + ${partner[p.support]} in roles${a[3] === partner[3] ? ' · +1 chemistry' : ''}${fame ? ' · +' + fame + ' billing' : ''}
         ${b.redeemed !== undefined ? '<br>+1 from ' + specialNotices[p.lead] + ' · ' + scripts[b.redeemed]!.name : ''}
         <br>£${b.income} weekly${b.sold && !s.stars.includes(b.cast[0]!) ? ' · ' + names[b.cast[0]!] + ' will become a star.' : ''}</div>`
@@ -208,16 +204,26 @@ function panel(s: State) {
   }
   if (s.week >= 10)
     out += `<h3>Guest · ${roles[guestRole(s)]} 2+</h3><div class="group two">${
-      [...s.available]
-        .filter((c) => eligible(s, c) && !s.cast.includes(c))
+      guests
         .map((c) => btn('guest:' + c, person(s, c), s.guest === c ? 'selected' : ''))
         .join('') || '<p>No eligible actor</p>'
     }</div>`
+  const label = !ready
+    ? 'Fill all three roles'
+    : needsGuest
+      ? 'Choose a guest'
+      : fail || (!b && cash < 0)
+        ? 'Accept defeat'
+        : p
+          ? 'Raise the curtain →'
+          : s.runs.length
+            ? 'Play tonight →'
+            : 'Pass this week · −£5'
   return (
     out +
     (warning && ready ? `<p class="note bad">${warning}</p>` : '') +
     `<div class="line">${btn('?company', 'Company', 'link')}<b>Projected ${money(cash)}</b></div>
- <div class="actions">${go(p && !fail ? 'raise' : 'settle', !ready ? 'Fill all three roles' : fail || (!b && doomed) ? 'Accept defeat' : p ? 'Raise the curtain →' : s.runs.length ? 'Play tonight →' : 'Pass this week · −£5', !ready)}</div>`
+ <div class="actions">${go(p && !fail ? 'raise' : 'settle', label, !ready || needsGuest)}</div>`
   )
 }
 mount({

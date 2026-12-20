@@ -104,8 +104,8 @@ export function mount<S extends Base>(g: Game<S>) {
   }
   function menu(action: string) {
     if (action === '!close') modal.close()
-    if (action === '!dismiss' || action === '!paper') {
-      view = action === '!paper' ? 'paper' : ''
+    if (action === '!dismiss' || action === '!paper' || action === '!review') {
+      view = action === '!dismiss' ? '' : action.slice(1)
       save()
       render()
       resetScroll()
@@ -190,8 +190,8 @@ export function mount<S extends Base>(g: Game<S>) {
     if (commit) undo = []
     else undo = [...undo.slice(-19), state]
     state = next
-    if (a.startsWith('cue:')) view = 'scene'
-    if (a === 'settle') view = 'paper'
+    if (a === 'curtain') view = 'review'
+    if (a === 'settle') view = 'reprise'
     save()
     render()
     if (commit || a.startsWith('script:')) {

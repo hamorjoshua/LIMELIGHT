@@ -14,22 +14,21 @@ Use Node.js 22.18 or later. From the repository root, run `npm ci` and `npm run 
 
 Progress saves locally after each action. **New game** replaces the current save and lets you enter a deal number from 0 to 4294967295 or leave it blank. The opening deck is fixed. The number controls the subsequent shuffles. Repeat the same actions to reproduce the same draws.
 
-## Direct an opening night
+## Take a seat for opening night
 
-Call the first audition, select **The Honest Thief** and try **Suggest cast**. Ada, Rose and the stagehand can fill the Lantern. **Raise the curtain** locks the bill. Read the illustrated scene, then choose who takes the last exchange.
+Call the first audition, select **The Honest Thief** and try **Suggest cast**. **Raise the curtain** locks the bill and brings your two actors on stage at the Lantern.
 
-- **Spotlight Ada** to discover why the thief brought back the pearls. In Repertory the newly promoted lead earns *A Commanding Silence*, worth +1 appeal the next time Ada leads a drama.
-- **Give Rose the room** to play for laughs. In Repertory this sellout earns a £2 encore tonight. Ada still becomes a star.
+Each play has two endings. The actor with the higher rating in their role gets the last exchange. Ties go to the lead. Cast Ada opposite Rose to learn why the thief brought back the pearls. Cast Bea opposite Rose to see what happens when Rose gets the last laugh. A shared school gives the actors an extra moment together.
 
-Each of the six scripts has two endings. The actors you cast deliver the lines. A shared school gives them an extra moment together. Every page is still and waits for you. Resume at the same choice or page after a reload.
+**Lower the curtain** to see the audience react and read the review on the velvet. On weeks without a premiere, a returning cast gets a shorter scene. The game waits for you to turn the page and remembers your place across reloads. Your device’s reduced motion setting turns off the transitions.
 
 The London Evening Gazette covers each completed night, with opening reviews, returning casts, box office accounts and festival guests. Open **Scrapbook** to reread a scene and its review during the season. A new game replaces the scrapbook along with the save. Older saves start collecting issues at the next settlement.
 
 ## Repertory
 
-New games start with £26, weekly reviews and a rotating agency. Festival reviews count double. Choosing a lead or supporting player changes both the scene and the reward. See [directing and rewards](DESIGN.md#directing-an-opening) for exact rules and simulation results.
+New games start with £26, weekly reviews and a rotating agency. Festival reviews count double. [The performance](DESIGN.md#from-the-stalls) follows the cast you chose. The ending carries no extra reward.
 
-Choose **Standard** or **One star in rehearsal** for the original economy. You can direct the scenes in both modes. Your decisions there change the story and the newspaper only.
+Choose **Standard** or **One star in rehearsal** for the original economy. All three modes use the same stage and audience.
 
 ## Build and install
 
@@ -41,13 +40,13 @@ The Pages workflow builds and tests pushes to `main` and supports a manual run. 
 
 ## Artwork
 
-The three house buttons align with the illustrated stage. The company and agency sheets supply cast portraits. The six playbills appear in script selection and house details. The scenes, finales and festival sheets supply 24 still illustrations. Ada and Rose have their own panels for *The Honest Thief*. Other pairings use the play’s setting and props alongside portraits of the actual cast.
+The three house buttons align with the illustrated stage. The company and agency sheets supply cast portraits. The six playbills appear in script selection and house details. Performances combine the proscenium and velvet curtain with six sets, 15 players and a foreground audience. The scenes, finales and festival sheets supply 24 still illustrations for the Gazette and scrapbook.
 
 The service worker caches the illustrations in `public/art/` for offline play. The production build checks the Apple touch icon, browser icon, manifest icons, launch screens and their cache entries before deployment.
 
 ## Verify the rules
 
-- `node scripts/sim.ts --modes rep --direction lead --trace 0` follows Ada from the Lantern in week 1 to the Crown in week 7. Substitute `support` to test the other cue. Omitting direction preserves the original simulation control.
+- `node scripts/sim.ts --modes rep --trace 0` plays a season using the current economy. The optional `--direction` flag reproduces the [earlier directing experiment](DESIGN.md#earlier-directing-experiment).
 - `npm test` checks the game engine against recorded plays and verifies Python-compatible seeded shuffles across a save and reload.
 - `python3 -m unittest discover` runs the Python replay and trial tests.
 - `python3 scripts/export_fixtures.py` regenerates `test/fixtures.json` from the Python player. Review any differences before committing them.
