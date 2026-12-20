@@ -4,7 +4,7 @@
   flex: none;
   width: 40px;
   aspect-ratio: 1;
-  background: var(--portraits) var(--x) var(--y) / 400% var(--rows, 400%);
+  background: var(--portraits) var(--x) var(--y) / var(--cols, 400%) var(--rows, 400%);
   border-radius: 3px;
   box-shadow: 0 0 0 0.7px #5a2d2190;
 }
@@ -18,37 +18,6 @@
   opacity: 0.25;
 }
 
-/* The audition: this week's hand includes the held cards. */
-.pool {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 6px;
-  margin: 4px 0 12px;
-}
-.pool .deal {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  padding: 3px 9px 3px 3px;
-  border-radius: 6px;
-  background: var(--white);
-  border: 1px solid var(--line);
-}
-.pool small {
-  color: var(--ink);
-  letter-spacing: 0.02em;
-  text-transform: none;
-  font-size: 0.8rem;
-  font-weight: 700;
-}
-.pool .face {
-  width: 34px;
-}
-.pool .ender {
-  border-color: #d08a12;
-  background: #fff3d6;
-  box-shadow: 0 0 0 1px #d08a12;
-}
 /* The prompt book, the curtain call and the following morning's paper. */
 #app [hidden] {
   display: none;

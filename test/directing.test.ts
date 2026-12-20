@@ -69,8 +69,10 @@ test('Only the matching actor, genre and role can spend a notice, never a previe
     'close:0',
     'call',
   )
-  // Arrange the next audition to isolate this casting decision.
+  // An exhausted deck keeps these test casts reversible while we compare scripts.
   s.available = 'AEFTP'
+  s.pile = []
+  s.discard = []
   act(s, 'script:3', 'pick:E', 'pick:A', 'pick:P')
   assert.equal(preview(s)?.redeemed, undefined)
   act(s, 'script:4', 'pick:F', 'pick:E', 'pick:T')

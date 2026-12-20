@@ -169,12 +169,18 @@ export function player(P: Policy) {
 export function measure(P: Policy, mode: string, seeds: number, from = 0) {
   const play = player(P)
   let wins = 0,
-    lit = 0
+    lit = 0,
+    drawn = 0,
+    calls = 0
   const scores: number[] = [],
     early: number[] = []
   const losses: Record<string, number> = {}
   for (let seed = from; seed < from + seeds; seed++) {
-    const r = play(seed, mode)
+    const r = play(seed, mode, (s) => {
+      drawn += s.available.length - s.held.length
+      calls++
+      return false
+    })
     lit += r.lit
     if (r.s.won) {
       wins++
@@ -185,7 +191,15 @@ export function measure(P: Policy, mode: string, seeds: number, from = 0) {
       losses[key] = (losses[key] || 0) + 1
     }
   }
-  return { wins, seeds, lit: lit / seeds, scores: scores.sort((a, b) => a - b), early, losses }
+  return {
+    wins,
+    seeds,
+    lit: lit / seeds,
+    dealt: drawn / calls,
+    scores: scores.sort((a, b) => a - b),
+    early,
+    losses,
+  }
 }
 
 function grid(): Policy[] {
@@ -213,6 +227,7 @@ function report(mode: string, P: Policy, r: ReturnType<typeof measure>) {
   console.log(`\n${mode}: ${r.wins}/${r.seeds} wins (${((100 * r.wins) / r.seeds).toFixed(1)}%)`)
   console.log(`  policy ${JSON.stringify(P)}`)
   console.log(`  lit house-weeks per season ${r.lit.toFixed(1)} of 36`)
+  console.log(`  fresh cards per audition ${r.dealt.toFixed(2)}`)
   if (r.scores.length)
     console.log(
       `  score among wins: min ${q(0)} · p10 ${q(0.1)} · median ${q(0.5)} · p90 ${q(0.9)} · max ${q(1)}`,

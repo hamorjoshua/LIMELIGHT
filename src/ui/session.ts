@@ -41,6 +41,7 @@ type Game<S extends Base> = {
   top: (s: S) => string
   board: (s: S) => string
   panel: (s: S) => string
+  afterAction?: (s: S, before: S, action: string) => void
   help?: (s: S, topic: string) => [string, string]
   page: (s: S, view: string) => string
   /** Extra content for the panel once the season has ended. */
@@ -109,6 +110,7 @@ export function mount<S extends Base>(g: Game<S>) {
       save()
       render()
       resetScroll()
+      g.afterAction?.(state, state, action)
     }
     if (action === '!book')
       open(
@@ -169,6 +171,7 @@ export function mount<S extends Base>(g: Game<S>) {
   }
   function resetScroll() {
     el('main').scrollTop = 0
+    el('#board').scrollTop = 0
     el('#bottom').scrollTop = 0
     folio.scrollTop = 0
     ;(folio.hidden ? el('#bottom') : folio).focus({ preventScroll: true })
@@ -187,14 +190,15 @@ export function mount<S extends Base>(g: Game<S>) {
       return
     }
     const commit = state.lock !== next.lock || !!next.result
+    const before = state
     if (commit) undo = []
     else undo = [...undo.slice(-19), state]
     state = next
     if (a === 'curtain') view = 'review'
-    if (a === 'settle') view = 'reprise'
+    if (a === 'settle' || a === 'pass') view = 'reprise'
     save()
     render()
-    if (commit || a.startsWith('script:')) {
+    if ((commit && a !== 'suggest' && !a.startsWith('pick:')) || a.startsWith('script:')) {
       resetScroll()
     } else if (e.detail === 0) {
       const match = Array.from(document.querySelectorAll<HTMLButtonElement>('button[data-a]')).find(
@@ -202,6 +206,7 @@ export function mount<S extends Base>(g: Game<S>) {
       )
       ;(match || el('#bottom')).focus({ preventScroll: true })
     }
+    g.afterAction?.(state, before, a)
   })
   el('#bottom').setAttribute('aria-live', 'polite')
   el('#bottom').tabIndex = -1

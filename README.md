@@ -2,7 +2,7 @@
 
 *Build a theater company. Survive your own success.*
 
-Book three theaters across twelve weeks. A sellout promotes your lead to a star, shortening future auditions just when you need a deeper company.
+Book three theaters across twelve weeks. A sellout promotes your lead to a star. Two stars stop the deal, but in Repertory you can cast one to see who else turns up.
 
 **Illustrated edition · Revision 0.3** · Solo, portrait first, with a wider two-column layout for desktop.
 
@@ -16,7 +16,7 @@ Progress saves locally after each action. **New game** replaces the current save
 
 ## Take a seat for opening night
 
-Call the first audition, select **The Honest Thief** and try **Suggest cast**. **Raise the curtain** locks the bill and brings your two actors on stage at the Lantern.
+Call the first audition, select **The Honest Thief** and try **Auto-cast & deal** (or **Suggest cast** in the classic modes). **Raise the curtain** locks the bill and brings your two actors on stage at the Lantern.
 
 Each play has two endings. The actor with the higher rating in their role gets the last exchange. Ties go to the lead. Cast Ada opposite Rose to learn why the thief brought back the pearls. Cast Bea opposite Rose to see what happens when Rose gets the last laugh. A shared school gives the actors an extra moment together.
 
@@ -26,9 +26,13 @@ The London Evening Gazette covers each completed night, with opening reviews, re
 
 ## Repertory
 
-New games start with £26, weekly reviews and a rotating agency. Festival reviews count double. [The performance](DESIGN.md#from-the-stalls) follows the cast you chose. The ending carries no extra reward.
+New games start with £26, weekly reviews and a rotating agency. Celia, Una and Yves each cost £4 and join without star billing. Festival reviews count double. [The performance](DESIGN.md#from-the-stalls) follows the cast you chose. The ending carries no extra reward.
 
-Choose **Standard** or **One star in rehearsal** for the original economy. All three modes use the same stage and audience.
+**Try The Night Ferry on deal 159.** The first five cards include Rose and Bea but no pianist. Cast Bea as lead. The pianist, Dan and Felix arrive. Cast Rose in support to draw Eve, then put the pianist in the crew slot. All three new actors will be at the agency after the show.
+
+The deal continues until two newly drawn stars remain uncast or the cards run out. A star who brings in more cards locks that role and the show. You can still change the other roles or pass on opening this week. [See the audition rules and playtests.](DESIGN.md#casting-stars)
+
+Choose **Standard** or **One star in rehearsal** for the original economy and a single deal per audition. All three modes use the same stage and audience.
 
 ## Build and install
 
@@ -40,13 +44,13 @@ The Pages workflow builds and tests pushes to `main` and supports a manual run. 
 
 ## Artwork
 
-The three house buttons align with the illustrated stage. The company and agency sheets supply cast portraits. The six playbills appear in script selection and house details. Performances combine the proscenium and velvet curtain with six sets, 15 players and a foreground audience. The scenes, finales and festival sheets supply 24 still illustrations for the Gazette and scrapbook.
+The three house buttons align with the illustrated stage. The company, agency and newcomers sheets supply cast portraits. The six playbills appear in script selection and house details. Performances combine the proscenium and velvet curtain with six sets, 18 players and a foreground audience. The scenes, finales and festival sheets supply 24 still illustrations for the Gazette and scrapbook.
 
 The service worker caches the illustrations in `public/art/` for offline play. The production build checks the Apple touch icon, browser icon, manifest icons, launch screens and their cache entries before deployment.
 
 ## Verify the rules
 
-- `node scripts/sim.ts --modes rep --trace 0` plays a season using the current economy. The optional `--direction` flag reproduces the [earlier directing experiment](DESIGN.md#earlier-directing-experiment).
+- `node scripts/sim.ts --modes rep --trace 0` plays a season using the current economy. The optional `--direction` flag enables rewards from the [earlier directing experiment](DESIGN.md#earlier-directing-experiment).
 - `npm test` checks the game engine against recorded plays and verifies Python-compatible seeded shuffles across a save and reload.
 - `python3 -m unittest discover` runs the Python replay and trial tests.
 - `python3 scripts/export_fixtures.py` regenerates `test/fixtures.json` from the Python player. Review any differences before committing them.

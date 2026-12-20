@@ -19,6 +19,9 @@ export const names: Record<string, string> = {
   N: 'Nell',
   O: 'Otto',
   G: 'Gloria',
+  C: 'Celia',
+  U: 'Una',
+  Y: 'Yves',
   S: 'Flyman',
   Q: 'Accompanist',
 }
@@ -39,6 +42,9 @@ export const actors: Record<string, [number, number, number, string]> = {
   N: [2, 2, 2, 'New'],
   O: [1, 1, 1, 'Old'],
   G: [2, 3, 1, 'New'],
+  C: [3, 2, 1, 'Old'],
+  U: [1, 3, 2, 'New'],
+  Y: [2, 1, 3, 'New'],
 }
 /** The crew slot each card can fill. The touring manager fills any. */
 export const crewOf: Record<string, string> = { H: 'H', S: 'H', P: 'P', Q: 'P', T: 'T', W: '*' }
@@ -53,12 +59,16 @@ export const fees: Record<string, number> = {
   N: 3,
   O: 1,
   G: 6,
+  C: 4,
+  U: 4,
+  Y: 4,
   S: 2,
   Q: 2,
 }
-/** Repertory: the director stays on offer while eleven hires rotate, and every week is reviewed. */
+const originalPool = 'IJVWLMNOGSQ'
+/** The director stays on offer while the other hires rotate. */
 export const REP = {
-  pool: 'IJVWLMNOGSQ',
+  pool: originalPool + 'CUY',
   standing: 'T',
   offers: 4,
   festival: 2,
@@ -112,6 +122,7 @@ export function initial(seed: number, mode = 'standard') {
     discard: [] as string[],
     held: '',
     available: '',
+    committed: '',
     used: [] as number[],
     runs: [] as Bill[],
     history: [] as Bill[],
@@ -119,6 +130,7 @@ export function initial(seed: number, mode = 'standard') {
     nights: [] as number[][],
     guests: '',
     agency: 'TIJVW',
+    hires: mode === 'rep' ? REP.standing + REP.pool : 'TIJVW',
     offers: '',
     weekly: [] as number[],
     close: [] as string[],
@@ -146,11 +158,10 @@ export const market = (s: State) =>
   isRep(s) ? [...REP.standing].filter((k) => s.agency.includes(k)).join('') + s.offers : s.agency
 /** In Repertory, the offer that leaves the agency at the end of this week unless signed. */
 export const leaves = (s: State) => (isRep(s) ? s.offers.slice(0, 1) : '')
-/** Hires already signed this season. */
+/** A saved season keeps its original roster even if the agency grows. */
+export const hires = (s: State) => s.hires ?? (isRep(s) ? REP.standing + originalPool : 'TIJVW')
 export const signed = (s: State) =>
-  [...(isRep(s) ? REP.standing + REP.pool : 'TIJVW')]
-    .filter((k) => !s.agency.includes(k) && !(s.offers ?? '').includes(k))
-    .join('')
+  [...hires(s)].filter((k) => !s.agency.includes(k) && !(s.offers ?? '').includes(k)).join('')
 export const rent = (age: number) => (age * (age - 1)) / 2
 /** Critics' stars, 1–5. Meeting the target earns three. Each point above it adds one. */
 export const review = (b: Pick<Bill, 'id' | 'appeal'>) =>
@@ -249,6 +260,7 @@ export function preview(s: State): Bill | null {
 export function bestCast(s: State, id: number): Bill | undefined {
   const p = scripts[id]
   if (!p || runAt(s, p.house) || s.used.includes(id)) return
+  if (s.committed && id !== s.script) return
   const trial = { ...s, script: id }
   const pool = [...s.available].filter((k) => k !== s.guest)
   const crew = pool.find((k) => fits(trial, k, 2))
@@ -256,6 +268,7 @@ export function bestCast(s: State, id: number): Bill | undefined {
   let best: Bill | undefined
   for (const a of pool)
     for (const b of pool) {
+      if ((locked(s, 0) && a !== s.cast[0]) || (locked(s, 1) && b !== s.cast[1])) continue
       trial.cast = [a, b, crew]
       const bill = preview(trial)
       if (!bill) continue
@@ -280,8 +293,16 @@ function audition(s: State) {
   }
   s.runs = remaining
   s.close = []
-  let seen = 0,
-    draw = ''
+  s.available = s.held
+  s.committed = ''
+  deal(s, 0)
+  s.phase = 'cast'
+  s.lock++
+}
+
+/** Held cards stay at the end of the hand and never count against the call. */
+function deal(s: State, seen: number) {
+  let draw = s.available.slice(0, s.available.length - s.held.length)
   while (seen < 2 && (s.pile.length || s.discard.length)) {
     if (!s.pile.length) {
       shuffle(s.discard, s.rng)
@@ -293,7 +314,38 @@ function audition(s: State) {
     if (s.stars.includes(card)) seen++
   }
   s.available = draw + s.held
-  s.phase = 'cast'
+  return seen
+}
+
+export function locked(s: State, slot: number) {
+  const card = s.cast[slot]
+  return !!card && !!s.committed?.includes(card)
+}
+
+export const drawsMore = (s: State, id: string) =>
+  isRep(s) &&
+  !!id &&
+  s.stars.includes(id) &&
+  !s.held.includes(id) &&
+  !s.committed?.includes(id) &&
+  s.pile.length + s.discard.length > 0
+
+export const auditionStars = (s: State) =>
+  [...s.available].filter(
+    (k) => s.stars.includes(k) && !s.held.includes(k) && !(isRep(s) && s.cast.includes(k)),
+  )
+
+/** Resolve an automatic cast in the same order as two individual picks.
+ * If the first star exhausts the deck the second role stays editable. */
+function refill(s: State) {
+  const stars = s.cast.filter((k) => drawsMore(s, k))
+  if (!stars.length) return
+  let seen = auditionStars(s).length + stars.length
+  for (const id of stars) {
+    if (!s.pile.length && !s.discard.length) break
+    seen = deal(s, seen - 1)
+    s.committed = (s.committed ?? '') + id
+  }
   s.lock++
 }
 function settle(s: State, cue?: Cue) {
@@ -378,6 +430,7 @@ function settle(s: State, cue?: Cue) {
   s.held = ''
   s.script = -1
   s.cast = ['', '', '']
+  s.committed = ''
   s.guest = ''
   s.slot = 0
   if (s.cash < 0) s.result = `The company fell £${-s.cash} short in week ${s.week}.`
@@ -395,7 +448,14 @@ export function step(s: State, action: string) {
       return toggle(s.close, arg, 3)
     if (verb === 'call') return audition(s)
   } else if (s.phase === 'cast') {
+    if (verb === 'pass' && s.committed) {
+      s.script = -1
+      s.cast = ['', '', '']
+      s.committed = ''
+      return settle(s)
+    }
     if (verb === 'script') {
+      check(!s.committed, 'A star has committed to this show.')
       const p = scripts[i]
       check(
         i === -1 || (p && !s.used.includes(i) && !runAt(s, p.house) && s.cash >= 2),
@@ -414,17 +474,21 @@ export function step(s: State, action: string) {
       const bill = bestCast(s, s.script)
       check(bill, 'No complete cast is available.')
       s.cast = [...bill.cast]
-      s.slot = 0
+      refill(s)
+      s.slot = s.cast.findIndex((_, slot) => !locked(s, slot))
       return
     }
+    if (verb === 'pick' || verb === 'clear') check(!locked(s, s.slot), 'This star is committed.')
     if (verb === 'pick') {
       check(
         arg.length === 1 && fits(s, arg, s.slot) && !s.cast.includes(arg) && s.guest !== arg,
         'That role needs another card.',
       )
       s.cast[s.slot] = arg
+      refill(s)
       const next = s.cast.indexOf('')
-      s.slot = next < 0 ? s.slot : next
+      if (next >= 0) s.slot = next
+      else if (locked(s, s.slot)) s.slot = s.cast.findIndex((_, slot) => !locked(s, slot))
       return
     }
     if (verb === 'clear') {

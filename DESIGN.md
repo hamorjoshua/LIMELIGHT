@@ -6,7 +6,7 @@
 
 Solo · Portrait iPhone · 12 weekly turns · Target 15–25 minutes
 
-You close a play and its cast returns to the discard. If both stars appear before the director, the audition ends without him. Would you pay £5 for a touring manager to guarantee the next opening?
+You close a play and its cast returns to the discard. If both stars appear before the director, the deal stops. Would you commit one to a role in hopes of drawing the director, or pay £5 for a touring manager before the audition?
 
 **Start here.** The app opens in [Repertory](#repertory). Watch [the first scene](#from-the-stalls). The following paper rules describe Standard. Play the [original season](#a-season-you-can-replay) to learn the company. Try [the Crown replacement](#the-crown-replacement) to see how a production can change during the festival. Both use the same rules. [One star in rehearsal](#one-star-in-rehearsal) is a separate experiment.
 
@@ -239,7 +239,7 @@ In week 7, Ada waits in rehearsal, T arrives first and Eve is the first card of 
 
 Change | Rule
 --- | ---
-Rotating agency | The director is always on offer. The other eleven hires are shuffled into a queue and four are on offer at a time. After each week the longest-waiting offer goes to the back of the queue unless you signed them, and the row refills.
+Rotating agency | The director stays on offer until signed. New seasons shuffle fourteen other hires into a queue and show four at a time. After each week the longest-waiting offer goes to the back of the queue unless you signed them, and the row refills. Existing saves keep their original roster.
 New hires | Lou (Comedy 3, Song 3, Old, £5), Max (Drama 3, Song 2, New, £4), Nell (2/2/2, New, £3), Otto (1/1/1, Old, £1), Gloria (Comedy 2, Drama 3, Song 1, New, £6, **already a star**), a flyman who crews the Lantern (£2) and an accompanist who crews the Lyric (£2). The existing hires keep their fees.
 Weekly notices | Every running show earns its critics' stars each week it plays. Festival nights count double. The total is the season's score. A failed festival scores nothing.
 Word of mouth | A show earns £1 more each week for each critics' star above three.
@@ -252,9 +252,29 @@ under 115 | A respectable season
 130–144 | The critics' darling
 145+ | A legend of the stage
 
+### Casting stars
+
+In Repertory, casting a newly dealt star as lead or support resumes the deal. Stop when two newly dealt stars remain uncast or both piles run out. Casting someone held in rehearsal or choosing a festival guest never draws cards.
+
+When a star reveals more cards, lock that role and the script. You can change any unlocked roles, or pass on opening this week without paying the £2 fee. You cannot switch shows after seeing the new cards. **Auto-cast & deal** respects those locks and deals for stars just as manual casting does.
+
+On the first audition, choose *The Night Ferry* and cast Bea as lead. Rose is now the only uncast star. Draw the pianist, Dan and Felix. Casting Rose in support reveals Eve, the last card. The pianist completes the cast for 9 appeal at the Lyric.
+
+Three new actors enter through the rotating agency. All arrive without star billing.
+
+ID | Actor | Comedy | Drama | Song | School | Fee
+--- | --- | ---: | ---: | ---: | --- | ---:
+C | Celia | 3 | 2 | 1 | Old | £4
+U | Una | 1 | 3 | 2 | New | £4
+Y | Yves | 2 | 1 | 3 | New | £4
+
+**Trial over deals 0–2,999.** The same `DEFAULT` player won 2,142 times on `d08a533` and 2,155 times with the new deal rule and three agency hires. Fresh cards per audition rose from 3.24 to 3.98, excluding rehearsal. The median winning score stayed at 122. A trial with the new deal rule and those three cards at the bottom of the starting deck instead produced 2,563 wins.
+
+The player chooses a complete cast before drawing more cards and never revises it in response to the draw. Run `node scripts/sim.ts --modes rep --count 3000` to check the current win count.
+
 ### How the original Repertory season was balanced
 
-Run the simulator without `--direction` to use the current rules and reproduce these measurements.
+These historical measurements predate the extra draws and three additional hires. To reproduce them, run the simulator on `d08a533` without `--direction`.
 
 `npm run sim` plays seeded seasons with one heuristic player. The player has five strategy settings: when each house's festival run may open, how long to keep a run whose fees exceed its takings, the cash kept back after hiring, when to sign actors, and whether to buy extra hires. The search tunes those settings separately for each rule set on seeds 10,000–10,299, then reports seeds 0–2,999. The comparison is between rules, not between players. A human who plans like the replays above can do better than this player.
 
@@ -278,7 +298,7 @@ Both | 57.1% | 117 | 127 | 20.0
 
 The player makes the last decision at casting. Each play has two endings. Compare each actor’s rating in the role they were given. The higher rating gets the final exchange, with ties going to the lead. A shared school gives the pair an extra moment together. The ending has no effect on cash, score or future draws.
 
-1. **Cast.** Suggest cast looks only at the visible hand and rehearsal. It proposes a high-appeal cast while leaving an eligible festival guest free. Adjust the bill before committing.
+1. **Cast.** Auto-casting uses the visible hand and rehearsal to fill the roles while leaving an eligible festival guest free. In Repertory this can [deal more cards and lock roles](#casting-stars).
 2. **Raise the curtain.** This locks the cast and guest. The player can leave and resume here. No additional card is drawn. The proposed appeal, sellout and promotion are fixed.
 3. **Lower the curtain.** An opening settles here. The audience responds to the existing one-to-five-star rating, then the Gazette’s review appears on the velvet. A continuing run gets a shorter scene and keeps its opening review. When all houses are dark, go straight to the ghost light in the Gazette.
 4. **Read the Gazette.** Each completed night goes in the season scrapbook. Festival guests get individual appearances. A failed festival check ends the game before settlement.
@@ -302,7 +322,7 @@ Policy | Always spotlight the lead | Always choose support
 Default | 2,646 (88.2%) · 135 | 2,155 (71.8%) · 122
 Earlier openings and extra hires | 1,779 (59.3%) · 138 | 2,144 (71.5%) · 126
 
-Run `node scripts/sim.ts --modes rep --direction lead --count 3000` or replace `lead` with `support`. To reproduce both rows from the project root, use Node 22.18 or later.
+On `d08a533`, run `node scripts/sim.ts --modes rep --direction lead --count 3000` or replace `lead` with `support`. To reproduce both historical rows from the project root, use Node 22.18 or later.
 
 ```sh
 node --input-type=module <<'JS'
@@ -324,7 +344,7 @@ The current app keeps the three house buttons above casting and rehearsal, with 
 
 Keep three house marquees above a scrollable audition and two fixed rehearsal spaces. Each marquee shows appeal, run age and **next week's net income**. Tap a script to highlight legal casts. Put the lead in the left slot and show the star they would gain before confirmation. Offer tap-to-place as well as drag.
 
-Let the player undo closures until they tap **Call audition**. Revealing the first card locks those closures. Allow casting and guest changes until the player commits the bill. On an all-dark week, show the cash cost and the two people being protected for a future opening. If all remaining assignments have the same outcome, offer a preview and a single **Finish festival** action. Never skip an available replacement or an unresolved draw. Save the week, phase, cash, card locations and order, permanent stars, open bills with frozen ratings, retired scripts, guest history and shuffle state. Resuming during an audition must reveal the same next card.
+Let the player undo closures until they tap **Call audition**. Revealing the first card locks those closures. Allow changes to unlocked roles and the guest until the player commits the bill. On an all-dark week, show the cash cost and the two people being protected for a future opening. If all remaining assignments have the same outcome, offer a preview and a single **Finish festival** action. Never skip an available replacement or an unresolved draw. Save the week, phase, cash, card locations and order, permanent stars, locked roles, open bills with frozen ratings, retired scripts, guest history and shuffle state. Resuming during an audition must reveal the same next card.
 
 ## What to test next
 

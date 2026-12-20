@@ -1,0 +1,485 @@
+/* A company hand on the green baize, below the theatre marquee. */
+#board:has(.table) {
+  background: #123736;
+}
+.table {
+  container-type: inline-size;
+  color: #fff2cf;
+  padding: 0 clamp(9px, 1.35vw, 18px);
+  border-top: 1px solid #f3c478;
+  box-shadow: inset 0 2px 14px #001619ad;
+  background:
+    repeating-linear-gradient(55deg, #09232212 0 1px, transparent 1px 3px),
+    repeating-linear-gradient(-55deg, #ffefd207 0 1px, transparent 1px 3px),
+    radial-gradient(ellipse at center top, #246357, #123e38 64%, #0f2b29);
+}
+.shoe,
+.hand,
+.key {
+  display: flex;
+  align-items: center;
+}
+.shoe {
+  gap: clamp(7px, 1.9cqw, 12px);
+  padding: clamp(9px, 2.5cqw, 14px) 1.2cqw;
+  font-size: clamp(0.71rem, 2.8cqw, 0.95rem);
+}
+.shoe strong {
+  font:
+    600 clamp(1.15rem, 5.1cqw, 1.7rem) Display,
+    Georgia,
+    serif;
+  letter-spacing: -0.035em;
+}
+.shoe .capacity {
+  font-weight: 650;
+  color: #ffda87;
+}
+.stock-count {
+  margin-left: auto;
+  color: #dce9d9;
+}
+.stock-count b {
+  color: #fff6cb;
+}
+.back {
+  position: relative;
+  display: grid;
+  place-items: center;
+  font-style: normal;
+  font-size: clamp(12px, 3.3cqw, 18px);
+  width: clamp(19px, 5cqw, 26px);
+  aspect-ratio: 0.72;
+  color: #ffdb8f;
+  transform: rotate(-8deg);
+  border-radius: 2px;
+  border: 1px solid #f5d6a1;
+  box-shadow:
+    inset 0 0 0 2px #7d2031,
+    inset 0 0 0 3px #da944f,
+    1px 2px #683228,
+    3px 3px #e7c180,
+    5px 5px 3px #001b1ab3;
+  background: repeating-linear-gradient(45deg, #7e182b 0 2px, #9e3b42 2px 3px);
+}
+.hand {
+  align-items: stretch;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: clamp(8px, 2.2cqw, 14px) 1.65%;
+  padding-block: 6px 1px;
+}
+.key {
+  gap: 4cqw;
+  justify-content: center;
+  color: #dfeddd;
+  font-size: clamp(0.73rem, 2.9cqw, 0.86rem);
+  padding: 10px 0 12px;
+}
+.key b {
+  color: #ffd381;
+  font-weight: 850;
+  margin-right: 2px;
+}
+.hand .card {
+  width: 18.6%;
+  max-width: 112px;
+}
+@container (min-width:520px) {
+  .hand:has(> :nth-child(6)):not(:has(> :nth-child(7))) .card,
+  .hand:has(> :nth-child(11)) .card {
+    width: 15.25%;
+  }
+}
+.agency {
+  container-type: inline-size;
+  margin-top: 16px;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 14px 3%;
+}
+.agency .card {
+  width: 30%;
+  max-width: 122px;
+}
+button.card:not(.tool, .link, .house) {
+  position: relative;
+  container-type: inline-size;
+  flex: 0 0 auto;
+  display: flex;
+  padding: 0;
+  min-width: 0;
+  min-height: 0;
+  border: 0;
+  background: transparent;
+  border-radius: 7px;
+  box-shadow:
+    0 2px 0 #bca378,
+    0 3px 0 #3a1e16,
+    0 5px 9px #12070f66;
+  transform-origin: center;
+  overflow: visible;
+}
+.card .paper {
+  --trim: #863340;
+  display: flex;
+  position: relative;
+  flex-direction: column;
+  align-items: center;
+  width: 100%;
+  padding: 6cqw 6cqw 7cqw;
+  color: #341225;
+  border-radius: clamp(4px, 7cqw, 9px);
+  background: var(--stock);
+  outline: 1px solid var(--trim);
+  outline-offset: -3.6cqw;
+  line-height: 1;
+}
+.card .photo {
+  width: 100%;
+  aspect-ratio: 1;
+  background: var(--portraits) var(--x) var(--y) / var(--cols, 400%) var(--rows, 400%);
+  border: 1px solid var(--trim);
+  border-radius: 4cqw 4cqw 1cqw 1cqw;
+  margin-bottom: 4.5cqw;
+}
+.card.crew .paper {
+  --trim: #23595b;
+}
+.card .seal {
+  position: absolute;
+  left: -3cqw;
+  top: -4cqw;
+  width: 31cqw;
+  aspect-ratio: 1;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  color: #ffdf81;
+  text-shadow: 0 1px 1px #40000e;
+  background: radial-gradient(circle at 50% 20%, #be4240, #781227 80%);
+  border: 2cqw solid #f5ce76;
+  box-shadow:
+    0 0 0 1px #6c370f,
+    0 1.5cqw 2cqw #30010d66;
+  font-size: 22cqw;
+}
+.starred .paper {
+  box-shadow: inset 0 0 0 3cqw #f9d68d;
+}
+.card strong {
+  display: grid;
+  place-items: center;
+  min-height: 20cqw;
+  font:
+    680 19cqw/1 Display,
+    serif;
+  letter-spacing: -0.035em;
+}
+.card strong.long-name {
+  font-size: 14cqw;
+  line-height: 1;
+}
+.card .school {
+  color: var(--trim);
+  font:
+    820 11.4cqw/1.2 Body,
+    sans-serif;
+  letter-spacing: 0.055em;
+  text-transform: uppercase;
+  margin: 2.1cqw 0 3cqw;
+}
+.ranks,
+.workplace {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  margin-top: auto;
+  height: 22cqw;
+  border-top: 1px solid #b08357;
+  padding-top: 3.6cqw;
+  font-size: 17.6cqw;
+  line-height: 1;
+}
+.ranks span {
+  display: flex;
+  justify-content: center;
+  align-items: baseline;
+  width: 33.33%;
+  font-weight: 850;
+}
+.ranks i {
+  color: #854336;
+  font:
+    800 12.5cqw/1 Body,
+    sans-serif;
+  margin-right: 1.5cqw;
+}
+.workplace {
+  color: var(--trim);
+  font-size: 14cqw;
+  font-weight: 800;
+}
+.card .ticket {
+  position: absolute;
+  top: 80cqw;
+  background: #762135;
+  color: #ffedbd;
+  padding: 2.5cqw 3cqw;
+  font-size: 12.7cqw;
+  line-height: 1;
+  width: 98%;
+  box-shadow: 0 1px 3px #36000b42;
+  border-block: 1px solid #efc680;
+}
+.card.chosen {
+  z-index: 1;
+  top: -5px;
+}
+.card.chosen .paper {
+  outline-color: #944815;
+  box-shadow:
+    0 0 0 2px #ffc860,
+    inset 0 0 0 3.6cqw #ffdc80;
+}
+.card.chosen .ticket {
+  background: #f7c464;
+  color: #4e151d;
+}
+.card:disabled:not(.chosen) {
+  opacity: 0.75;
+  filter: saturate(0.56);
+}
+button.card.chosen:disabled {
+  opacity: 1;
+}
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .card:enabled:hover .paper {
+    transform: translateY(-4px);
+  }
+}
+button.card:focus-visible {
+  outline: 3px solid #ffba48;
+  outline-offset: 3px;
+}
+#bottom .casting button {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 6px;
+  font-size: 0.92rem;
+}
+#bottom .casting small {
+  margin: 0;
+  font-size: 0.65rem;
+  letter-spacing: 0.02em;
+}
+.casting button > i {
+  display: grid;
+  width: min(55px, 90%);
+  aspect-ratio: 1;
+  place-items: center;
+  font-size: 1.5rem;
+  font-style: normal;
+}
+.casting button > i:not(.face) {
+  color: #956542;
+  background: #c49c5c20;
+  border-radius: 4px;
+  border: 1px dashed #a57f5e;
+}
+.casting button:disabled {
+  opacity: 1;
+  background: #ede0c7;
+}
+.casting button.selected {
+  background: #fef5d6;
+  color: var(--accent);
+}
+.pick-hint {
+  margin-block: 14px;
+}
+.hold-hint {
+  margin-block: 12px 20px;
+}
+.hold-hint + h3 {
+  margin-bottom: 4px;
+}
+.skip {
+  width: 100%;
+  margin-top: 6px;
+}
+@media (min-width: 820px) and (min-height: 485px) {
+  #board:has(.table) {
+    overflow: auto;
+    max-height: 100%;
+  }
+  .stage.offstage {
+    aspect-ratio: 3;
+  }
+  .offstage .bill,
+  .offstage .bill:has(.run-age) {
+    font-size: clamp(0.83rem, 2.6cqw, 1.1rem);
+  }
+  main:has(.table) {
+    padding-block: clamp(10px, 2.1dvh, 26px);
+  }
+  main:has(.table) #top {
+    padding-block: 10px;
+  }
+  .table:has(.hand > :nth-child(7)) .card {
+    max-width: clamp(76px, 22dvh - 80px, 108px);
+  }
+  .agency .card {
+    max-width: clamp(77px, 22dvh - 72px, 118px);
+  }
+  .stage.offstage + .weeks {
+    display: flex;
+    padding-block: 4px;
+  }
+  @media (max-height: 888px) {
+    .stage.offstage + .weeks {
+      display: none;
+    }
+    .shoe {
+      padding-block: 10px;
+    }
+    .key {
+      padding-block: 8px;
+    }
+  }
+  @media (max-height: 790px) {
+    #bottom:has(.agency) {
+      padding-block: 16px;
+    }
+    #bottom:has(.agency) .actions {
+      margin-top: 14px;
+    }
+    #bottom .hold-hint {
+      margin: 8px 0 14px;
+    }
+    .agency .card {
+      width: 18%;
+      max-width: none;
+    }
+    .agency {
+      gap: 2.15%;
+    }
+  }
+}
+@media (max-width: 819px) {
+  main:has(.table) > #bottom {
+    flex: none;
+    overflow: visible;
+  }
+  .agency {
+    gap: 12px 2%;
+  }
+  .agency .card {
+    width: 30%;
+    max-width: 114px;
+  }
+  #bottom .casting button {
+    gap: 4px;
+    font-size: 0.83rem;
+  }
+  #bottom .casting small {
+    font-size: 0.6rem;
+  }
+  .casting button > i {
+    width: 39px;
+  }
+}
+@media (max-width: 359px) {
+  .hand .card {
+    width: 23%;
+  }
+}
+
+/* Move from the deck, then flip the two sides together at the edge. */
+@media (prefers-reduced-motion: no-preference) {
+  .card.dealing {
+    animation: deal 520ms var(--delay) cubic-bezier(0.24, 0.74, 0.27, 1) backwards;
+  }
+  .dealing .paper,
+  .dealing::after {
+    backface-visibility: hidden;
+    animation: turn-up 350ms calc(var(--delay) + 100ms) ease-in-out backwards;
+  }
+  .dealing::after {
+    content: '✦';
+    pointer-events: none;
+    position: absolute;
+    inset: 0;
+    display: grid;
+    place-items: center;
+    font:
+      400 46cqw/1 Display,
+      serif;
+    color: #ffd786;
+    background:
+      radial-gradient(circle at 50% 50%, #7c162a 27%, #dbac65 27% 28%, transparent 29%),
+      repeating-linear-gradient(45deg, transparent 0 7px, #d996434d 7px 8px),
+      repeating-linear-gradient(-45deg, transparent 0 7px, #d996434d 7px 8px), #74112a;
+    border-radius: 7cqw;
+    border: 3cqw solid #f9e5b4;
+    box-shadow:
+      inset 0 0 0 3cqw #6f1d30,
+      inset 0 0 0 4cqw #ecbe73;
+    animation-name: turn-back;
+    transform: rotateY(180deg);
+  }
+  @keyframes deal {
+    0% {
+      transform: var(--origin);
+      opacity: 0;
+    }
+    12% {
+      opacity: 1;
+    }
+    80% {
+      transform: translateY(-4px) rotate(2deg);
+    }
+    100% {
+      transform: none;
+    }
+  }
+  @keyframes turn-up {
+    from {
+      transform: perspective(500px) rotateY(-180deg);
+    }
+    to {
+      transform: perspective(500px) rotateY(0);
+    }
+  }
+  @keyframes turn-back {
+    from {
+      transform: perspective(500px) rotateY(0);
+    }
+    to {
+      transform: perspective(500px) rotateY(180deg);
+    }
+  }
+}
+@media (min-width: 360px) and (max-width: 819px) {
+  .agency {
+    gap: 1.65%;
+  }
+  .agency .card {
+    width: 18.6%;
+  }
+  .agency .ticket {
+    font-size: 12cqw;
+  }
+}
+@media (max-width: 519px) {
+  .hand:has(> :nth-child(6)):not(:has(> :nth-child(7))) {
+    padding-inline: 14%;
+  }
+  .hand:has(> :nth-child(6)):not(:has(> :nth-child(7))) .card {
+    width: 27%;
+  }
+}

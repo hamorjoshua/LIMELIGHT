@@ -1,6 +1,7 @@
 :root {
   --illustration: url('/art/theater.webp');
   --agency: url('/art/agency.webp');
+  --newcomers: url('/art/newcomers.webp');
   --portraits: url('/art/company.webp');
   --bills: url('/art/bills.webp');
 }
@@ -256,7 +257,7 @@ button.house {
   display: inline-block;
   width: 46px;
   aspect-ratio: 1;
-  background: var(--portraits) var(--x) var(--y) / 400% var(--rows, 400%);
+  background: var(--portraits) var(--x) var(--y) / var(--cols, 400%) var(--rows, 400%);
   border-radius: 2px;
   box-shadow: 0 0 0 0.7px #5a2d2190;
 }
@@ -663,44 +664,46 @@ button.link {
   .heading h2 {
     font-size: 1.6rem;
   }
-  .stage.offstage {
-    aspect-ratio: 3.15;
-    background-size: 100% auto;
-    background-position: center top;
-  }
-  .offstage .theatre {
-    top: 37%;
-    height: 18%;
-  }
-  .offstage .bill,
-  .offstage .bill:has(.run-age) {
-    top: 70%;
-    height: 30%;
-    background: #320e1e;
-    left: 0;
-    right: 0;
-    font-size: 0.81rem;
-    gap: 3px;
-    padding: 0 3px;
-  }
-  .offstage .bill b {
-    max-width: 100%;
-    font-size: 0.9em;
-  }
-  .offstage .bill em {
-    font-size: 0.72em;
-  }
-  .offstage .house:has(.run-age)::before,
-  .offstage .bill :is(.star, .poster, .run-age, .net),
-  .offstage + .weeks {
-    display: none;
-  }
-  .offstage .bills {
-    background: linear-gradient(transparent 68%, #320e1e 70%);
-  }
-  .offstage .house + .house .bill {
-    border-left: 1px solid #87564e;
-  }
+}
+.stage.offstage {
+  aspect-ratio: 3.15;
+  background-size: 100% auto;
+  background-position: center top;
+}
+.offstage .theatre {
+  top: 37%;
+  height: 18%;
+}
+.offstage .bill,
+.offstage .bill:has(.run-age) {
+  top: 70%;
+  height: 30%;
+  background: #320e1e;
+  left: 0;
+  right: 0;
+  font-size: 0.81rem;
+  gap: 3px;
+  padding: 0 3px;
+}
+.offstage .bill b {
+  max-width: 100%;
+  font-size: 0.9em;
+}
+.offstage .bill em {
+  font-size: 0.72em;
+}
+.offstage .house:has(.run-age)::before,
+.offstage .bill :is(.star, .poster, .run-age, .net),
+.offstage + .weeks {
+  display: none;
+}
+.offstage .bills {
+  background: linear-gradient(transparent 68%, #320e1e 70%);
+}
+.offstage .house + .house .bill {
+  border-left: 1px solid #87564e;
+}
+@media (max-width: 819px) {
   .offers button:has(> .poster) {
     display: flex;
     flex-direction: row;

@@ -1,9 +1,11 @@
 import { mount, stat, head, btn, go, row, sign, money } from './session.ts'
 import { board, details, poster, portrait } from './art.ts'
 import { page, ending, face, scrapbook } from './reveal.ts'
+import { hand, agency, showHand } from './cards.ts'
 import './art.css'
 import './reveal.css'
 import './theatre.css'
+import './cards.css'
 import {
   initial,
   step,
@@ -29,13 +31,16 @@ import {
   leaves,
   acclaim,
   isRep,
-  REP,
+  hires,
+  locked,
+  drawsMore,
   type State,
 } from '../engine/index.ts'
 const rules = (
   s: State,
 ) => `<h3>Fill all three houses</h3><p>Sell out every house in each of weeks 10, 11 and 12. Finish with at least £0. You need six actors on stage, three crew and a different guest each festival week. Hire at least two more actors and a director or touring manager.</p>
-<h3>Call the audition</h3><p>First choose any closures. Each closed script retires, its cast enters the discard. Call the audition to lock closures and draw through the second new star. Two rehearsal cards join the pool without counting against this limit.</p>
+<h3>Call the audition</h3><p>First choose any closures. Each closed script retires, its cast enters the discard. Call the audition to lock closures and draw through the second new star. Rehearsal cards join the hand without counting towards this limit.</p>
+${isRep(s) ? '<h3>Cast a star to deal again</h3><p>Cast a newly drawn star and keep dealing until two uncast stars are in the hand or the deck and discard run out. Only a star who reveals more cards locks their role and the show. Auto-casting follows the same rule. Held stars and guest choices never trigger a deal. You can still skip the opening for this week.</p>' : ''}
 <h3>Pay £2 to open one show</h3><p>Choose a script, then assign a lead, support and crew. A dash prevents casting in that role. Add matching ratings, one point for the same school and one per existing star. Meet the target to sell out. A successful lead becomes a permanent star for future productions. The touring manager fills any crew slot.</p>
 <h3>Balance the books</h3><p>Earn £2 per running production, another £2 for a sellout and £1 per star at opening. Pay £5 overhead plus each show's age fee. The first six weeks cost £0, £1, £3, £6, £10 and £15. The increase grows by £1 each week. A negative balance loses.</p>
 <h3>Prepare</h3><p>Sign up to one hire for the next draw. Hold up to two cards. In the one-star variant only one held card may be a star. Everyone else goes to discard.</p>
@@ -67,6 +72,21 @@ const crewRole: Record<string, string> = {
   T: 'Directs the Crown',
   '*': 'Any slot',
 }
+function productionLabel(s: State, play: (typeof scripts)[number], sold?: boolean) {
+  if (s.cash < 2) return 'Need £2'
+  if (sold !== undefined) return sold ? 'Sellout possible' : 'Below target'
+  const crew = (k: string) => crewOf[k] === play.crew || crewOf[k] === '*'
+  const lacksCrew = ![...s.available].some(crew)
+  if (lacksCrew && !s.pile.some(crew) && !s.discard.some(crew)) return 'Need crew'
+  const star = [...s.available].some(
+    (id) =>
+      id !== s.guest && drawsMore(s, id) && (actors[id]![play.lead] || actors[id]![play.support]),
+  )
+  if (star) return '★ Can deal more'
+  if (lacksCrew) return 'Need crew'
+  return s.week >= 10 ? 'Check cast & guest' : 'Need actors'
+}
+
 function panel(s: State) {
   if (s.phase === 'close') {
     const mine = signed(s)
@@ -94,10 +114,15 @@ function panel(s: State) {
             )
             .join('')
         : s.week === 1
-          ? `<div class="opening">
-          ${poster(0)}<div><small>Suggested opening</small><h3>The Honest Thief</h3>
-          <p>Cast Ada opposite Rose at the Lantern. Take your seat for opening night.</p>
-          <div class="faces">${face('A')}${face('R')}${face('H')}<span>Ada · Rose<br>Stagehand</span></div></div></div>`
+          ? isRep(s)
+            ? `<div class="opening">
+              ${poster(2)}<div><small>Suggested opening</small><h3>The Night Ferry</h3>
+              <p>Cast Bea in the lead to deal more cards. Watch for the pianist, then cast Rose opposite Bea.</p>
+              <div class="faces">${face('B')}${face('R')}${face('P')}<span>Bea · Rose<br>Pianist</span></div></div></div>`
+            : `<div class="opening">
+              ${poster(0)}<div><small>Suggested opening</small><h3>The Honest Thief</h3>
+              <p>Cast Ada opposite Rose at the Lantern. Take your seat for opening night.</p>
+              <div class="faces">${face('A')}${face('R')}${face('H')}<span>Ada · Rose<br>Stagehand</span></div></div></div>`
           : '<p class="note">All three houses are dark. Opening tonight costs £2.</p>') +
       row('Balance if you pass', money(s.cash + value)) +
       row(
@@ -116,9 +141,9 @@ function panel(s: State) {
   if (s.phase === 'prepare') {
     return (
       head('After the show', 'Prepare next week', s.last) +
-      `<h3>Rehearsal · ${s.reserve.length} / 2</h3><p>Keep cards for the next audition. ${s.mode === 'one' ? 'One star maximum.' : ''}</p><div class="group two">${[...s.available].map((c) => btn('hold:' + c, person(s, c), s.reserve.includes(c) ? 'selected' : '')).join('') || '<p>No cards left.</p>'}</div>
-  <h3>Agency</h3><p>Sign one hire or save the money.${leaves(s) ? `${market(s).includes('T') ? ' The director is always available.' : ''} <b>${names[leaves(s)]}</b> leaves after this week unless signed.` : ''}</p>
-  <div class="group two">${[...market(s)].map((c) => btn('hire:' + c, person(s, c) + '<small>£' + fees[c] + (c === leaves(s) ? ' · Leaving' : '') + '</small>', s.hire === c ? 'selected' : '', fees[c]! > s.cash)).join('')}</div>
+      `<p class="hold-hint">Choose up to two cards in rehearsal to keep for the next audition. ${s.mode === 'one' ? 'One star maximum.' : ''}</p>
+  <h3>Agency</h3><p>Sign one hire for the top of your deck or save the money.${leaves(s) ? ` <b>${names[leaves(s)]}</b> leaves after this week unless signed.` : ''}</p>
+  ${agency(s)}
   <div class="actions">${go('advance', `Week ${s.week + 1} · £${s.cash - (fees[s.hire] || 0)}`)}</div>`
     )
   }
@@ -142,41 +167,28 @@ function panel(s: State) {
           ? 'Choose a qualified guest before you settle.'
           : 'The festival requires three sellouts this week.'
         : ''
-  const drawn = s.available.slice(0, s.available.length - s.held.length)
-  const called = [...drawn].filter((k) => s.stars.includes(k))
-  const story =
-    called.length === 2
-      ? `★ ${names[drawn.at(-1)!]} ended the call`
-      : called.length
-        ? 'Only one star came · the pile ran dry'
-        : 'No star came · the pile ran dry'
+  const canDraw = [...s.available].some(
+    (id) =>
+      drawsMore(s, id) &&
+      id !== s.guest &&
+      (!p || [0, 1].some((slot) => !locked(s, slot) && fits(s, id, slot))),
+  )
   let out = head(
-    'Week ' + s.week + ' · ' + story,
+    'Week ' + s.week + (p ? ' · Casting' : ' · The playbill'),
     p ? p.name : available.length ? 'Choose a production' : 'Keep the bill',
     p
       ? houses[p.house] + ' · Sellout at ' + p.target + ' · £2 to open'
       : available.length
-        ? 'Open one show for £2 or pass.'
+        ? canDraw
+          ? 'Open for £2. Cast a new ★ to deal more cards.'
+          : 'Open one show for £2 or pass.'
         : 'No unused script has a dark house.',
   )
   if (!p) {
-    out += `<div class="pool" aria-label="This week's audition">${[...s.available].map((c, i) => `<span class="deal${called.length === 2 && i === drawn.length - 1 ? ' ender' : ''}">${face(c)}<small>${s.stars.includes(c) ? '★ ' : ''}${names[c]}${s.held.includes(c) ? ' · held' : ''}</small></span>`).join('')}</div>`
     out += `<div class="group two offers">${available
       .map(({ script: x, i }) => {
         const cast = bestCast(s, i)
-        const lacksCrew = ![...s.available].some((k) => crewOf[k] === x.crew || crewOf[k] === '*')
-        const label =
-          s.cash < 2
-            ? 'Need £2'
-            : cast
-              ? cast.sold
-                ? 'Sellout possible'
-                : 'Below target'
-              : lacksCrew
-                ? 'Need crew'
-                : s.week >= 10
-                  ? 'Check cast & guest'
-                  : 'Need actors'
+        const label = productionLabel(s, x, cast?.sold)
         return btn(
           'script:' + i,
           `${poster(i)}<span>${x.name}<small>${roles[x.lead]} · ${roles[x.support]}<br>${names[x.crew]} · Target ${x.target}</small><em class="${cast?.sold ? 'good' : ''}">${label}</em></span>`,
@@ -187,11 +199,38 @@ function panel(s: State) {
       .join('')}</div>`
   } else {
     const suggestion = bestCast(s, s.script)
-    out += `<div class="line">${btn('script:-1', '‹ Change show', 'link')}${suggestion ? btn('suggest', 'Suggest cast', 'link') : '<small>Check roles &amp; crew</small>'}</div>`
-    out += `<div class="group three">${[roles[p.lead], roles[p.support], names[p.crew]].map((role, i) => btn('slot:' + i, `${s.cast[i] ? names[s.cast[i]!] : role}<small>${['Lead', 'Support', 'Crew'][i]}</small>`, i === s.slot ? 'selected' : '')).join('')}</div>
-  <div class="line"><small>Comedy · Drama · Song</small></div>
-  <div class="group two">${[...s.available].map((c) => btn(s.cast[s.slot] === c ? 'clear' : 'pick:' + c, person(s, c), s.cast.includes(c) ? 'selected' : '', !fits(s, c, s.slot) || s.guest === c || (s.cast.includes(c) && s.cast[s.slot] !== c))).join('')}</div>`
-    if (b) {
+    const draw = suggestion && [...suggestion.cast].some((id) => drawsMore(s, id))
+    const slots = [roles[p.lead], roles[p.support], names[p.crew]]
+    const position = ['Lead', 'Support', 'Crew']
+    out += `<div class="line">
+      ${s.committed ? '<small>Show locked</small>' : btn('script:-1', '‹ Change show', 'link')}
+      ${suggestion && suggestion.cast !== s.cast.join('') ? btn('suggest', draw ? 'Auto-cast &amp; deal' : 'Suggest cast', 'link') : ''}
+    </div>
+    <div class="group three casting">${slots
+      .map((role, i) => {
+        const id = s.cast[i]!
+        return btn(
+          'slot:' + i,
+          `<small>${position[i]}${i < 2 ? ' · ' + role : ''}</small>${id ? face(id) : '<i>+</i>'}<b>${id ? names[id] : i === 2 ? role : 'Choose'}</b>${locked(s, i) ? '<small>Locked</small>' : ''}`,
+          i === s.slot ? 'selected' : '',
+          locked(s, i),
+        )
+      })
+      .join('')}</div>`
+    if (!b) {
+      const options = [...s.available].filter(
+        (id) => fits(s, id, s.slot) && !s.cast.includes(id) && s.guest !== id,
+      )
+      const canDeal = options.some((id) => drawsMore(s, id))
+      const instruction = s.cast[s.slot]
+        ? 'Choose an empty role or tap the cast card to clear it.'
+        : options.length
+          ? 'Choose a card for ' + slots[s.slot] + '.'
+          : canDraw
+            ? 'No match yet. Try casting a star in another role to deal more.'
+            : 'No matching card in hand.'
+      out += `<p class="pick-hint">${instruction} ${canDeal ? '<b>Casting a new ★ locks the role and show, then deals again.</b>' : ''}</p>`
+    } else {
       const a = actors[b.cast[0]!]!,
         partner = actors[b.cast[1]!]!
       const fame = [...b.cast].filter((k) => s.stars.includes(k)).length
@@ -208,6 +247,17 @@ function panel(s: State) {
         .map((c) => btn('guest:' + c, person(s, c), s.guest === c ? 'selected' : ''))
         .join('') || '<p>No eligible actor</p>'
     }</div>`
+  const skip = s.committed
+    ? btn(
+        'pass',
+        s.week >= 10 || s.cash + balance(s, null).net < 0
+          ? 'Skip opening and accept defeat'
+          : s.runs.length
+            ? 'Play without this opening'
+            : 'Pass this week · −£5',
+        'link skip',
+      )
+    : ''
   const label = !ready
     ? 'Fill all three roles'
     : needsGuest
@@ -223,7 +273,7 @@ function panel(s: State) {
     out +
     (warning && ready ? `<p class="note bad">${warning}</p>` : '') +
     `<div class="line">${btn('?company', 'Company', 'link')}<b>Projected ${money(cash)}</b></div>
- <div class="actions">${go(p && !fail ? 'raise' : 'settle', label, !ready || needsGuest)}</div>`
+ <div class="actions">${go(p && !fail ? 'raise' : 'settle', label, !ready || needsGuest)}</div>${skip}`
   )
 }
 mount({
@@ -235,7 +285,8 @@ mount({
   ending,
   initial,
   step,
-  board,
+  board: (s) => board(s) + hand(s),
+  afterAction: showHand,
   panel,
   top: (s) =>
     stat('Week', s.week + ' / 12') +
@@ -245,12 +296,24 @@ mount({
   help(s, topic) {
     if (topic.startsWith('press')) return scrapbook(s, topic)
     if (topic.startsWith('house')) return details(s, Number(topic.slice(-1)))
+    if (topic.startsWith('card')) {
+      const id = topic.slice(4)
+      const a = actors[id]
+      return [
+        names[id]!,
+        person(s, id) +
+          (a ? roles.map((role, i) => row(role, String(a[i] || '–'))).join('') : '') +
+          (drawsMore(s, id)
+            ? '<p>Cast this star in a matching role to lock the show and deal again.</p>'
+            : ''),
+      ]
+    }
     return [
       'Company',
       `<p>Hire at least two actors and one crew member by the end. Ratings show Comedy, Drama and Song.</p>${Object.keys(
         names,
       )
-        .filter((id) => isRep(s) || !REP.pool.includes(id) || 'IJVW'.includes(id))
+        .filter((id) => !(id in fees) || hires(s).includes(id))
         .map((id) =>
           row(
             person(s, id),

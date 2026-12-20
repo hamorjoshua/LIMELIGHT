@@ -2,6 +2,9 @@ import { houses, runAt, scripts, rent, names, type State } from '../engine/index
 import { btn, sign } from './session.ts'
 
 export function portrait(id: string) {
+  const newcomer = 'CUY'.indexOf(id)
+  if (newcomer >= 0)
+    return `style="--portraits:var(--newcomers);--cols:300%;--rows:100%;--x:${newcomer * 50}%;--y:0%"`
   const hire = 'LMNOGSQ'.indexOf(id)
   const i = hire >= 0 ? hire : 'ARKBDEFIJVHPTW'.indexOf(id)
   const rows = hire >= 0 ? 3 : 4

@@ -230,6 +230,9 @@ function newspaper(s: State, e: Edition, archive = false) {
 
 // Five columns, three rows. The second player faces back across the stage.
 function figure(id: string) {
+  const newcomer = 'CUY'.indexOf(id)
+  if (newcomer >= 0)
+    return `<i class="figure newcomer" style="background-position:${newcomer * 50}% 0"></i>`
   const cell = 'ARKBDEFIJVLMNOG'.indexOf(id)
   return `<i class="figure" style="background-position:${(cell % 5) * 25}% ${Math.floor(cell / 5) * 50}%"></i>`
 }
